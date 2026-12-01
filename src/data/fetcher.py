@@ -118,22 +118,47 @@ def fetch_guba(store: ParquetStore, trade_date: str,
         return {"fetched": 0, "skipped": 1, "failed": 0, "posts": 0}
 
     day = f"{trade_date[:4]}-{trade_date[4:6]}-{trade_date[6:8]}"
+
+    # 只抓「当天」的股吧。列表页只能从最新一页往回翻，翻一天约 15 页，翻一周
+    # 要 300 页以上——而东财对同一出口 IP 大约 60 页就开始返回「身份核实」。
+    # 周末/节假日跑的时候目标是上一个交易日，硬抓就是深翻页，会把自己锁死，
+    # 2026-11-22 那次就是这样把后面几天的抓取连坐掉的。
+    # 历史缺口交给 tools/backfill_guba.py（可分批、可换出口）。
+    if trade_date != calendar.today_compact() and not force:
+        if verbose:
+            print(f"    - 股吧：目标是 {day}，不是今天，跳过（深翻页会触发风控；"
+                  f"补缺口用 tools/backfill_guba.py）")
+        return {"fetched": 0, "skipped": 1, "failed": 0, "posts": 0}
+
     try:
         raw = guba_crawler.fetch_posts(target_date=day, max_pages=max_pages,
                                        verbose=verbose)
+    except guba_crawler.GubaBlocked as exc:
+        # 以前这里什么都没打印：验证页被当成"没有帖子"，看板少一个分项也没人知道。
+        if verbose:
+            print(f"    ⚠ 股吧被东财风控拦住了（{exc}）"
+                  f"，已翻到第 {exc.page} 页、拿到 {len(exc.partial)} 条但没写入；"
+                  f"{day} 记为缺失，稍后可执行 tools/backfill_guba.py 重补")
+        return {"fetched": 0, "skipped": 0, "failed": 1, "posts": 0,
+                "error": f"身份核实（第 {exc.page} 页）"}
     except Exception as exc:                     # noqa: BLE001
         if verbose:
             print(f"    ✗ 股吧抓取失败: {type(exc).__name__}: {exc}")
-        return {"fetched": 0, "skipped": 0, "failed": 1, "posts": 0}
+        return {"fetched": 0, "skipped": 0, "failed": 1, "posts": 0,
+                "error": f"{type(exc).__name__}: {exc}"}
 
     if raw.empty:
-        return {"fetched": 0, "skipped": 0, "failed": 1, "posts": 0}
+        if verbose:
+            print(f"    ⚠ 股吧没抓到任何帖子（{day}），记为缺失")
+        return {"fetched": 0, "skipped": 0, "failed": 1, "posts": 0,
+                "error": "抓到 0 条"}
 
     today = guba_crawler.filter_by_date(raw, day)
     if today.empty:
         if verbose:
             print(f"    ⚠ 股吧抓到 {len(raw)} 条，但没有 {day} 的帖子")
-        return {"fetched": 0, "skipped": 0, "failed": 1, "posts": 0}
+        return {"fetched": 0, "skipped": 0, "failed": 1, "posts": 0,
+                "error": f"{day} 无帖子（翻页不够或日期不对）"}
 
     store.write_dated(GUBA_TABLE, trade_date, today)
     if verbose:
@@ -484,7 +509,13 @@ def fetch(client, store: ParquetStore, target: Optional[str] = None,
 
     if verbose:
         print("  → 股吧情绪（公开列表页）")
-    fetch_guba(store, target_date, verbose=verbose)
+    guba = fetch_guba(store, target_date, verbose=verbose)
+    # 之前没进 results，汇总表里根本看不到这一行，失败了也无人知晓
+    results[GUBA_TABLE] = FetchResult(table=GUBA_TABLE,
+                                      fetched=guba["fetched"],
+                                      skipped=guba["skipped"],
+                                      failed=guba["failed"],
+                                      rows=guba["posts"])
 
     return results
 

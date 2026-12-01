@@ -5,14 +5,31 @@
 - 单页 80 条，页间 sleep，避免给站点压力
 - 页面里内嵌 `var article_list={...}` JSON，比解析 HTML 稳定
 - 抓不到就返回已有部分，绝不抛异常拖垮整条流水线
+
+出口 IP（2026-12-01 补充）：
+
+家宽 IP 连着翻十几页就会被东财风控，列表页换成一页「身份核实」：
+**HTTP 仍然 200、正文只有 2.8KB、没有 article_list**。它和「今天没人发帖」
+长得一模一样，之前的代码直接 `break` 掉，于是日志里连一行都不打印，看板
+只是安静地少了个分项——11-22 到 11-30 就是这样丢了 9 天里 8 天的数据。
+
+所以现在：
+1. 认出验证页就抛 `GubaBlocked`，让上层打日志，不再静默；
+2. 默认出口改成 VPS（ssh 上去跑 curl），换一个没被风控的 IP，直连只作回退；
+3. 出口选择可用环境变量覆盖：GUBA_TRANSPORT=auto|ssh|direct。
 """
 from __future__ import annotations
 
 import json
+import os
 import random
 import re
+import shlex
+import shutil
+import subprocess
 import time
-from typing import Optional
+from pathlib import Path
+from typing import Dict, List, Optional, Sequence, Tuple
 
 import pandas as pd
 
@@ -30,9 +47,129 @@ USER_AGENTS = (
 
 ARTICLE_RE = re.compile(r"var\s+article_list\s*=\s*(\{.*?\});", re.S)
 
+# 风控验证页的特征：标题「身份核实」，js 里有 fd_guba_validate
+CAPTCHA_MARKERS = ("身份核实", "fd_guba_validate")
+
 COLUMNS = ["post_id", "title", "publish_time", "user", "clicks", "comments"]
 
+# VPS 出口（见 handoffs/交接-VPS与代理.md），只在被风控时才真正用到
+SSH_HOST = os.environ.get("GUBA_SSH_HOST", "root@104.223.127.159")
+SSH_KEY = os.environ.get("GUBA_SSH_KEY", "~/.ssh/okxbot_vps")
+TRANSPORT = (os.environ.get("GUBA_TRANSPORT") or "auto").strip().lower()
 
+
+class GubaError(RuntimeError):
+    """抓取失败的基类。partial 里是「翻到一半被抓」时已经拿到的帖子。"""
+
+    def __init__(self, message: str, partial: Optional[pd.DataFrame] = None,
+                 page: int = 0):
+        super().__init__(message)
+        self.partial = partial if partial is not None else pd.DataFrame(columns=COLUMNS)
+        self.page = page
+
+
+class GubaBlocked(GubaError):
+    """被东财风控拦到「身份核实」页（通常是出口 IP 请求太密）。"""
+
+
+class GubaUnavailable(GubaError):
+    """所有出口都拿不到页面（网络不通 / ssh 失败）。"""
+
+
+# ---------------- 出口 ----------------
+def _ssh_ready() -> bool:
+    if not shutil.which("ssh"):
+        return False
+    key = Path(SSH_KEY).expanduser()
+    return key.is_file() and os.access(key, os.R_OK)
+
+
+def _get_direct(url: str, headers: Dict[str, str], timeout: int) -> str:
+    import requests
+
+    response = requests.get(url, headers=headers, timeout=timeout)
+    response.encoding = "utf-8"
+    if response.status_code != 200:
+        raise GubaUnavailable(f"HTTP {response.status_code}")
+    return response.text
+
+
+def _get_ssh(url: str, headers: Dict[str, str], timeout: int) -> str:
+    """在 VPS 上跑 curl 取页面：家宽 IP 被风控时换出口。"""
+    # ssh 会把后面的参数拼成一条命令交给远端 shell，所以必须自己加引号，
+    # 否则 header 里的 `;` `*` 会被远端 shell 拆开（Accept 头就踩过这个坑）。
+    remote = " ".join(shlex.quote(arg) for arg in [
+        "curl", "-sS", "--fail", "--compressed", "--max-time", str(timeout),
+    ] + [
+        token for name, value in headers.items()
+        for token in ("-H", f"{name}: {value}")
+    ] + [url])
+
+    args = [
+        "ssh", "-i", str(Path(SSH_KEY).expanduser()),
+        "-o", "BatchMode=yes",                # 绝不弹密码/指纹提示
+        "-o", "ConnectTimeout=10",
+        "-o", "StrictHostKeyChecking=accept-new",
+        SSH_HOST, remote,
+    ]
+
+    try:
+        proc = subprocess.run(args, capture_output=True, text=True,
+                              timeout=timeout + 20)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise GubaUnavailable(f"ssh 调用失败: {type(exc).__name__}") from exc
+
+    if proc.returncode != 0:
+        detail = (proc.stderr or "").strip().splitlines()
+        raise GubaUnavailable(detail[-1] if detail else f"curl exit {proc.returncode}")
+    text = proc.stdout
+    # ssh 理论上可能混进 MOTD，拿不到页面骨架就当作失败
+    if "article_list" not in text and not _looks_blocked(text):
+        raise GubaUnavailable("VPS 返回的不是股吧列表页")
+    return text
+
+
+def _looks_blocked(text: str) -> bool:
+    return any(marker in text for marker in CAPTCHA_MARKERS)
+
+
+def _transports(force: Optional[str] = None) -> List[Tuple[str, object]]:
+    mode = (force or TRANSPORT or "auto").strip().lower()
+    if mode == "direct":
+        return [("直连", _get_direct)]
+    if mode == "ssh":
+        return [("VPS", _get_ssh)] if _ssh_ready() else []
+    # auto：优先 VPS，ssh 不可用（比如 GitHub Actions）就直连
+    out: List[Tuple[str, object]] = []
+    if _ssh_ready():
+        out.append(("VPS", _get_ssh))
+    out.append(("直连", _get_direct))
+    return out
+
+
+def _fetch_page(url: str, headers: Dict[str, str],
+                getters: Sequence[Tuple[str, object]],
+                timeout: int) -> Tuple[str, str]:
+    """依次试出口，返回 (正文, 成功的出口名)。验证页也算失败。"""
+    blocked: List[str] = []
+    errors: List[str] = []
+    for name, get in getters:
+        try:
+            text = get(url, headers, timeout)          # type: ignore[operator]
+        except GubaUnavailable as exc:
+            errors.append(f"{name}: {exc}")
+            continue
+        if _looks_blocked(text):
+            blocked.append(name)
+            errors.append(f"{name}: 身份核实")
+            continue
+        return text, name
+    if blocked and len(blocked) == len(getters):
+        raise GubaBlocked(f"东方财富要求身份核实（出口：{'、'.join(blocked)}）")
+    raise GubaUnavailable("；".join(errors) or "没有可用出口")
+
+
+# ---------------- 解析 ----------------
 def _parse_page(text: str) -> list:
     match = ARTICLE_RE.search(text)
     if not match:
@@ -62,60 +199,71 @@ def _to_frame(posts: list) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=COLUMNS)
 
 
+def _concat(frames: List[pd.DataFrame]) -> pd.DataFrame:
+    if not frames:
+        return pd.DataFrame(columns=COLUMNS)
+    result = pd.concat(frames, ignore_index=True)
+    result = result.drop_duplicates(subset=["post_id"]).reset_index(drop=True)
+    result["publish_date"] = result["publish_time"].str.slice(0, 10)
+    return result
+
+
 def fetch_posts(code: str = DEFAULT_CODE,
                 target_date: Optional[str] = None,
                 max_pages: int = 40,
                 delay: float = 0.4,
                 timeout: int = 15,
-                verbose: bool = False) -> pd.DataFrame:
-    """抓取列表页。target_date 形如 2026-10-19，用于决定何时停止翻页。"""
-    import requests
+                verbose: bool = False,
+                transport: Optional[str] = None) -> pd.DataFrame:
+    """抓取列表页。target_date 形如 2026-10-19，用于决定何时停止翻页。
 
-    frames = []
+    被风控/没出口时抛 GubaBlocked / GubaUnavailable，异常对象里带已抓到的部分。
+    """
+    getters = _transports(transport)
+    if not getters:
+        raise GubaUnavailable("没有可用出口：ssh 不可用，且 GUBA_TRANSPORT=ssh")
+
+    frames: List[pd.DataFrame] = []
+    page = 0
     headers = {
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
         "Referer": "https://guba.eastmoney.com/",
     }
 
-    for page in range(1, max_pages + 1):
-        url = BASE_URL.format(code=code, page=page)
-        request_headers = dict(headers, **{"User-Agent": random.choice(USER_AGENTS)})
-        try:
-            response = requests.get(url, headers=request_headers, timeout=timeout)
-            if response.status_code != 200:
+    try:
+        for page in range(1, max_pages + 1):
+            url = BASE_URL.format(code=code, page=page)
+            request_headers = dict(headers, **{"User-Agent": random.choice(USER_AGENTS)})
+            text, used = _fetch_page(url, request_headers, getters, timeout)
+            if getters and getters[0][0] != used:
+                # 成功的出口提到最前，后面的页面就不用每次重试坏出口
+                getters = sorted(getters, key=lambda item: item[0] != used)
+
+            frame = _to_frame(_parse_page(text))
+            if frame.empty:
+                # 有 article_list 却解析不出帖子：页面结构变了，别当成"没帖子"
                 if verbose:
-                    print(f"    ✗ 股吧第 {page} 页 HTTP {response.status_code}")
+                    print(f"    ✗ 股吧第 {page} 页解析出 0 条（页面结构可能变了）")
                 break
-            response.encoding = "utf-8"
-            frame = _to_frame(_parse_page(response.text))
-        except Exception as exc:                      # noqa: BLE001
+            frames.append(frame)
+
             if verbose:
-                print(f"    ✗ 股吧第 {page} 页失败: {type(exc).__name__}")
-            break
+                print(f"    第 {page} 页 {len(frame)} 条（{used}）")
 
-        if frame.empty:
-            break
-        frames.append(frame)
+            # 整页都早于目标日期 → 已经翻过头了
+            if target_date:
+                dates = frame["publish_time"].str.slice(0, 10)
+                if (dates < target_date).all():
+                    break
 
-        if verbose:
-            print(f"    第 {page} 页 {len(frame)} 条")
+            time.sleep(delay * random.uniform(0.85, 1.5))
+    except GubaError as exc:
+        exc.partial = _concat(frames)
+        exc.page = exc.page or page
+        raise
 
-        # 整页都早于目标日期 → 已经翻过头了
-        if target_date:
-            dates = frame["publish_time"].str.slice(0, 10)
-            if (dates < target_date).all():
-                break
-
-        time.sleep(delay)
-
-    if not frames:
-        return pd.DataFrame(columns=COLUMNS)
-
-    result = pd.concat(frames, ignore_index=True)
-    result = result.drop_duplicates(subset=["post_id"]).reset_index(drop=True)
-    result["publish_date"] = result["publish_time"].str.slice(0, 10)
-    return result
+    return _concat(frames)
 
 
 def filter_by_date(frame: pd.DataFrame, date: str) -> pd.DataFrame:
