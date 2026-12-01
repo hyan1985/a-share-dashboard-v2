@@ -89,5 +89,33 @@ class AnalyzeTest(unittest.TestCase):
         self.assertAlmostEqual(only_bull["score"], 100.0)
 
 
+class RealLexiconTest(unittest.TestCase):
+    """直接测 config/lexicon.yaml：这几个坑都踩过，别再加回去。
+
+    2026-12-01 复盘 3415 条真实帖子时发现，反讽这一层有三处方向判反，
+    全在词库里而不在代码里，所以测试得盯住真词库。
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.lex = ts.load_lexicon()
+
+    def test_niu_hui_su_gui_is_irony(self):
+        """「牛回速归」是反讽梗；同时挂进 bullish_phrases 会让正则永远失效。"""
+        self.assertLess(ts.score_title("牛回速归", self.lex), 0)
+        self.assertLess(ts.score_title("老乡们牛回速归", self.lex), 0)
+
+    def test_zhuan_ma_le_is_bullish(self):
+        """「赚麻了/赢麻了」是赚钱了，别被 `麻了` 抓成自嘲割肉。"""
+        self.assertGreater(ts.score_title("这两天赢麻了", self.lex), 0)
+
+    def test_literal_man_niu_not_irony(self):
+        """裸的「慢牛」是政策词，正经讨论不能按反讽扣分。"""
+        self.assertGreaterEqual(ts.score_title("调整结束，慢牛继续", self.lex), 0)
+        # 但带嘲讽语境的仍旧算空
+        self.assertLess(ts.score_title("这哪里是慢牛？", self.lex), 0)
+        self.assertLess(ts.score_title("说好的慢牛呢", self.lex), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
