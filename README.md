@@ -36,15 +36,16 @@ make fetch && make run && make view
 
 股吧列表页不能老从一个 IP 抓：连着翻十几页，东财会换成「身份核实」验证页——
 **HTTP 仍是 200、正文只有 2.8KB、没有 `article_list`**，跟「今天没人发帖」长得一样。
-现在默认走 VPS 出口（`ssh` 上去跑 `curl`），直连只作回退，两个都被拦才报错，
+现在默认按「VPS → 直连 → 本机代理」换出口试（三个是不同的 IP），全被拦才报错，
 日志里会留 `⚠ 股吧被东财风控拦住了…`（2026-12-01 之前它是静默跳过的，
 导致 11-26 起看板悄悄少了一整个分项）。
 
 | 环境变量 | 默认 | 作用 |
 |---|---|---|
-| `GUBA_TRANSPORT` | `auto` | `auto`（先 VPS 后直连）/ `ssh` / `direct` |
+| `GUBA_TRANSPORT` | `auto` | `auto`（VPS → 直连 → 代理）/ `ssh` / `direct` / `proxy` |
 | `GUBA_SSH_HOST` | `root@104.223.127.159` | VPS 地址 |
 | `GUBA_SSH_KEY` | `~/.ssh/okxbot_vps` | VPS 私钥 |
+| `GUBA_PROXY` | `http://127.0.0.1:7890` | 第三个出口（Fastlink/HK），置空则不用 |
 
 另外 `fetch` 只在「目标交易日 = 今天」时抓股吧：翻一天约 15 页，而同一个 IP
 大约 60 页就会被拦，周末/节假日去硬补上一个交易日只会把自己锁死。

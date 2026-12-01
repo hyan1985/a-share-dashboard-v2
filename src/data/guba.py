@@ -56,6 +56,8 @@ COLUMNS = ["post_id", "title", "publish_time", "user", "clicks", "comments"]
 SSH_HOST = os.environ.get("GUBA_SSH_HOST", "root@104.223.127.159")
 SSH_KEY = os.environ.get("GUBA_SSH_KEY", "~/.ssh/okxbot_vps")
 TRANSPORT = (os.environ.get("GUBA_TRANSPORT") or "auto").strip().lower()
+# 第三个出口：Fastlink（HK）。跟家宽、VPS 都不是同一个 IP，谁能过就用谁
+PROXY = os.environ.get("GUBA_PROXY", "http://127.0.0.1:7890")
 
 
 class GubaError(RuntimeError):
@@ -129,6 +131,18 @@ def _get_ssh(url: str, headers: Dict[str, str], timeout: int) -> str:
     return text
 
 
+def _get_proxy(url: str, headers: Dict[str, str], timeout: int) -> str:
+    """走本机代理（Fastlink / HK）：和家宽、VPS 都是不同的出口 IP。"""
+    import requests
+
+    response = requests.get(url, headers=headers, timeout=timeout,
+                            proxies={"http": PROXY, "https": PROXY})
+    response.encoding = "utf-8"
+    if response.status_code != 200:
+        raise GubaUnavailable(f"HTTP {response.status_code}")
+    return response.text
+
+
 def _looks_blocked(text: str) -> bool:
     return any(marker in text for marker in CAPTCHA_MARKERS)
 
@@ -137,13 +151,18 @@ def _transports(force: Optional[str] = None) -> List[Tuple[str, object]]:
     mode = (force or TRANSPORT or "auto").strip().lower()
     if mode == "direct":
         return [("直连", _get_direct)]
+    if mode == "proxy":
+        return [("代理", _get_proxy)]
     if mode == "ssh":
         return [("VPS", _get_ssh)] if _ssh_ready() else []
-    # auto：优先 VPS，ssh 不可用（比如 GitHub Actions）就直连
+    # auto：VPS → 直连 → 本机代理，换成不同的 IP 再试；ssh 不可用（比如
+    # GitHub Actions）就跳过 VPS。第一个成功的出口会被提到最前复用。
     out: List[Tuple[str, object]] = []
     if _ssh_ready():
         out.append(("VPS", _get_ssh))
     out.append(("直连", _get_direct))
+    if PROXY:
+        out.append(("代理", _get_proxy))
     return out
 
 
