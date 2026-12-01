@@ -116,6 +116,16 @@ class RealLexiconTest(unittest.TestCase):
         self.assertLess(ts.score_title("这哪里是慢牛？", self.lex), 0)
         self.assertLess(ts.score_title("说好的慢牛呢", self.lex), 0)
 
+    def test_semantic_batch_two(self):
+        """2026-12-01 语义复核加的一批：情绪/状态/动作词，别被误删。"""
+        for title in ("进来了就套住", "解套遥遥无期", "又亏了", "有点害怕",
+                      "明天发套", "开始套人", "市场恐慌", "又是老套路",
+                      "跌破支撑"):
+            self.assertLess(ts.score_title(title, self.lex), 0, title)
+        self.assertGreater(ts.score_title("超跌反弹", self.lex), 0)
+        # 「不跌破」靠否定词翻转，不能算成空
+        self.assertGreater(ts.score_title("不跌破3592就是看多", self.lex), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
