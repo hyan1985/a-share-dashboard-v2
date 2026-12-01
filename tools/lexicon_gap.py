@@ -110,6 +110,17 @@ def suggest(phrase: str, examples: list, polarity: float = None) -> str:
     return "待定"
 
 
+def _example_for_side(pairs: list, side: int):
+    """挑一条指定方向的原文：side=1 找看多帖，-1 找看空帖。
+
+    撞车时看「与建议相反」的那条最有信息量——它决定这个词该不该加。
+    """
+    for title, score in pairs:
+        if score * side > 0:
+            return title[:50]
+    return None
+
+
 def candidates(posts, lexicon: dict, top: int = 40, min_count: int = 2) -> list:
     """候选词 + 例句。按「出现在多少条不同帖子里」排序。"""
     from src.kit import text_sentiment as ts
@@ -143,11 +154,31 @@ def candidates(posts, lexicon: dict, top: int = 40, min_count: int = 2) -> list:
         if count < min_count:
             break
         ex = examples[phrase]
-        hits = [s for t, s in scored.items() if phrase in t]
+        pairs = [(t, s) for t, s in scored.items() if phrase in t]
+        hits = [s for _, s in pairs]
         polarity = sum(hits) / len(hits) if hits else None
+        sug = suggest(phrase, ex, polarity)
+        # 反向 = 含这个词、但帖子已经被判成相反方向的条数。
+        # 例句只能证明「它出现在什么语境」，反向数才说明「方向是不是来自词本身」：
+        # 「空仓」22% 出现在看多帖里（当踏空讲），加进去方向就反了。
+        bull = sum(1 for s in hits if s > 0)
+        bear = sum(1 for s in hits if s < 0)
+        if sug.startswith("看空"):
+            opposite, opposite_side = bull, 1
+        elif sug.startswith("看多"):
+            opposite, opposite_side = bear, -1
+        else:
+            opposite, opposite_side = None, 0
         rows.append({"phrase": phrase, "count": count,
-                     "suggest": suggest(phrase, ex, polarity),
+                     "total": len(hits),
+                     "bull": bull, "bear": bear,
+                     "opposite": opposite, "opposite_side": opposite_side,
+                     "opposite_ratio": (round(opposite / len(hits) * 100)
+                                        if opposite is not None and hits else None),
+                     "suggest": sug,
                      "polarity": round(polarity, 2) if hits else None,
+                     "crash_example": _example_for_side(
+                         pairs, opposite_side or (1 if bull <= bear else -1)),
                      "examples": ex})
         if len(rows) >= top:
             break
@@ -195,14 +226,45 @@ def format_markdown(r: dict) -> str:
         lines.append("> 盲区比例正常，词库暂时够用。")
 
     lines += ["", "### 候选词（未收录，按出现帖数排序）", "",
-              "| # | 候选 | 帖数 | 建议 | 原文例句 |", "|---:|---|---:|---|---|"]
+              "| # | 候选 | 帖数 | 反向 | 建议 | 原文例句 |",
+              "|---:|---|---:|---:|---|---|"]
     for i, c in enumerate(r["candidates"], 1):
         ex = " ／ ".join(e.replace("|", "｜")[:34] for e in c["examples"])
-        lines.append(f"| {i} | `{c['phrase']}` | {c['count']} | {c['suggest']} | {ex} |")
+        if c.get("opposite_ratio") is None:
+            rev = "—"
+        else:
+            rev = f"{c['opposite']}/{c['total']}（{c['opposite_ratio']}%）"
+        lines.append(f"| {i} | `{c['phrase']}` | {c['count']} | {rev} | "
+                     f"{c['suggest']} | {ex} |")
+
+    # 撞车清单：同一个词既有看多帖又有看空帖，必看——
+    # 可能是词中性（方向靠上下文），也可能是句子本身被判反了，两种处理完全不同。
+    def _crash_ratio(c):
+        if c["opposite_ratio"] is not None:
+            return c["opposite_ratio"] / 100
+        return min(c["bull"], c["bear"]) / c["total"]
+
+    crashes = [c for c in r["candidates"] if c["total"] >= 5 and _crash_ratio(c) >= 0.15]
+    if crashes:
+        lines += ["", "### 反向撞车（同一个词两边都有，必看）", ""]
+        for c in crashes:
+            eg = c.get("crash_example")
+            tail = f" —— 反向例：{eg}" if eg else ""
+            lines.append(f"- `{c['phrase']}`：多 {c['bull']} / 空 {c['bear']}{tail}")
+        lines += ["", "> 撞车要么是「词中性、方向靠上下文」（别加词），要么是"
+                      "「句子被判反了」（那就该加，加词正好能修）。根区别在反向那几条长什么样。", ]
 
     lines += [
         "", "### 怎么处理", "",
         "「建议」是按情绪字表＋反讽提示词猜的，**只作参考，必须逐条看例句确认**。",
+        "",
+        "**「反向」才是关键**：含这个词、但帖子已经被判成相反方向的条数。"
+        "例句只能证明它出现在什么语境；反向比例高，说明方向来自上下文、不来自词本身，"
+        "加进词库会把好帖打到反面（「空仓」就是这样——它常在说别人踏空，其实看多）。",
+        "",
+        "- 反向 ≤10%：可以加",
+        "- 反向 10~20%：慎重，最好只加语义本身带方向的词",
+        "- 反向 >20%：别急着加，先看反向那几条是真判反了还是词本身中性",
         "",
         "1. 明显看空/恐慌 → `bearish_words`（词）或 `bearish_phrases`（短语）",
         "2. 明显看多/兴奋 → `bullish_words` / `bullish_phrases`（「赚麻了」这类也算这里）",
