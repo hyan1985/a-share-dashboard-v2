@@ -1,6 +1,6 @@
 {
   "trade_date": "2026-12-02",
-  "generated_at": "2026-12-02 21:46",
+  "generated_at": "2026-12-02 21:55",
   "modules": [
     {
       "id": "overview",
@@ -43,7 +43,7 @@
           "history_days": 276
         },
         "sentiment": {
-          "score": 68.3,
+          "score": 68.2,
           "tone": "warm",
           "percentile": 72.4,
           "components": [
@@ -91,23 +91,23 @@
               "id": "guba",
               "label": "股吧情绪",
               "weight": 15,
-              "score": 61.7,
-              "detail": "股吧 5433 条，看多 634 / 看空 741",
+              "score": 60.5,
+              "detail": "股吧 3199 条，看多 376 / 看空 446",
               "available": true
             }
           ],
-          "note": "含股吧文本情绪（5433 条帖子，多空净分 +0.23）",
+          "note": "含股吧文本情绪（3199 条帖子，多空净分 +0.21）",
           "guba": {
-            "sentiment": 0.2346,
-            "score": 61.7,
-            "posts": 5433,
-            "scored": 5421,
-            "bull_posts": 634,
-            "bear_posts": 741,
-            "neutral_posts": 4046,
-            "spam_posts": 12,
-            "bull_hits": 55833.2,
-            "bear_hits": 34611.5,
+            "sentiment": 0.2095,
+            "score": 60.5,
+            "posts": 3199,
+            "scored": 3194,
+            "bull_posts": 376,
+            "bear_posts": 446,
+            "neutral_posts": 2372,
+            "spam_posts": 5,
+            "bull_hits": 46616.7,
+            "bear_hits": 30465.5,
             "weighted": true
           },
           "percentile_basis": "按不含股吧分项的同一口径回算"
@@ -242,7 +242,7 @@
         }
       },
       "error": "",
-      "elapsed_ms": 1218,
+      "elapsed_ms": 1023,
       "expanded": true
     },
     {
@@ -644,7 +644,7 @@
         "cash_ratio_available": true
       },
       "error": "",
-      "elapsed_ms": 5411,
+      "elapsed_ms": 4875,
       "expanded": true
     },
     {
@@ -1509,7 +1509,7 @@
         ]
       },
       "error": "",
-      "elapsed_ms": 3965,
+      "elapsed_ms": 3876,
       "expanded": true
     },
     {
@@ -10541,7 +10541,7 @@
         }
       },
       "error": "",
-      "elapsed_ms": 5644,
+      "elapsed_ms": 5544,
       "expanded": true
     }
   ]

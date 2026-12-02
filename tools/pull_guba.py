@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -24,11 +25,29 @@ sys.path.insert(0, str(HERE))
 from src.config import DATA_DIR                          # noqa: E402
 
 GUBA_DIR = DATA_DIR / "parquet" / "guba"
+PROXY = os.environ.get("GUBA_PROXY", "http://127.0.0.1:7890")
+
+# 到 github 的直连经常抖（HTTP2 framing / 直接连不上），push 已经踩过这坑，
+# fetch 一样：直连不行就换 HTTP/1.1，再不行走本机代理。
+_GIT_FALLBACKS = (
+    [],
+    ["-c", "http.version=HTTP/1.1"],
+    ["-c", "http.version=HTTP/1.1", "-c", f"http.proxy={PROXY}"],
+)
 
 
 def _git(*args, stdout=None):
     return subprocess.run(["git", *args], cwd=HERE, stdout=stdout,
                           stderr=subprocess.PIPE, text=stdout is None)
+
+
+def _fetch_branch(remote: str, branch: str):
+    last = None
+    for extra in _GIT_FALLBACKS:
+        last = _git(*extra, "fetch", "--depth=1", remote, branch)
+        if last.returncode == 0:
+            return None
+    return last
 
 
 def main(argv=None) -> int:
@@ -50,9 +69,9 @@ def main(argv=None) -> int:
         print(f"本地已有 {target.name}（{target.stat().st_size // 1024} KB），跳过")
         return 0
 
-    fetched = _git("fetch", "--depth=1", args.remote, args.branch)
-    if fetched.returncode != 0:
-        print(f"✗ 拉取 {args.branch} 分支失败：{(fetched.stderr or '').strip()[:160]}")
+    failed = _fetch_branch(args.remote, args.branch)
+    if failed is not None:
+        print(f"✗ 拉取 {args.branch} 分支失败：{(failed.stderr or '').strip()[:160]}")
         return 1
 
     tmp = target.with_suffix(".tmp")

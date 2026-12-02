@@ -25,6 +25,11 @@ if git diff --cached --quiet; then
 else
   git -c user.name="mac-mini" -c user.email="mac-mini@local" \
       commit -m "chore: 每日数据 $(date '+%F %T')"
-  git push origin main
+  # 到 github 的直连经常抖（HTTP2 framing / 直接连不上）。挨个换姿势试，
+  # 全失败也不让整轮报错——提交已经落地，第二天会顺带推上去。
+  git push origin main \
+    || git -c http.version=HTTP/1.1 push origin main \
+    || git -c http.version=HTTP/1.1 -c http.proxy=http://127.0.0.1:7890 push origin main \
+    || echo "⚠ 三次都推失败，等下次运行顺带推"
 fi
 echo "[$(date '+%F %T')] done"
