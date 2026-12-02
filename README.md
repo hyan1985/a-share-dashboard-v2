@@ -56,6 +56,20 @@ python tools/backfill_guba.py --last 10              # 最近 10 个交易日里
 python tools/backfill_guba.py 20261130 --pages 120   # 指定日期
 ```
 
+**主路径其实是 GitHub Actions**（2026-12-02 起）：家宽和 VPS 的 IP 反复被拦，
+而 GitHub runner 的 IP 没被拦，所以把「容易挂的抓取」放到了 CI——
+
+```
+工作日 20:10（北京）  .github/workflows/guba.yml
+  └ python tools/fetch_guba_ci.py  → 推到 orphan 分支 guba-data
+       └ Mac 21:10 run_daily.sh 第一步 python tools/pull_guba.py
+            ├ 拉到 → fetch 直接跳过股吧
+            └ 拉不到 → 退回本地三条出口自己抓
+```
+
+`guba-data` 单独开分支而不是放 main，是因为 main 上每天有 Mac 推 `output/`，
+两边同时推会打架。CI 只抓股吧、不碰 tushare，失败也不影响别的任务。
+
 ## 二、红利股 · 渣男手册
 
 按 [《红利股投资—渣男手册法》](https://zhuanlan.zhihu.com/p/2005229832628348776) 的思路实现：**先用财报排雷，再用均线定位**。
