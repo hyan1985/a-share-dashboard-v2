@@ -1,6 +1,6 @@
 {
   "trade_date": "2026-12-02",
-  "generated_at": "2026-12-02 20:32",
+  "generated_at": "2026-12-02 21:46",
   "modules": [
     {
       "id": "overview",
@@ -43,7 +43,7 @@
           "history_days": 276
         },
         "sentiment": {
-          "score": 69.5,
+          "score": 68.3,
           "tone": "warm",
           "percentile": 72.4,
           "components": [
@@ -91,13 +91,25 @@
               "id": "guba",
               "label": "股吧情绪",
               "weight": 15,
-              "score": null,
-              "detail": "",
-              "available": false
+              "score": 61.7,
+              "detail": "股吧 5433 条，看多 634 / 看空 741",
+              "available": true
             }
           ],
-          "note": "股吧情绪未获取（先执行 make fetch），已按可用分项归一化",
-          "guba": null,
+          "note": "含股吧文本情绪（5433 条帖子，多空净分 +0.23）",
+          "guba": {
+            "sentiment": 0.2346,
+            "score": 61.7,
+            "posts": 5433,
+            "scored": 5421,
+            "bull_posts": 634,
+            "bear_posts": 741,
+            "neutral_posts": 4046,
+            "spam_posts": 12,
+            "bull_hits": 55833.2,
+            "bear_hits": 34611.5,
+            "weighted": true
+          },
           "percentile_basis": "按不含股吧分项的同一口径回算"
         },
         "dividend_valuation": {
@@ -230,7 +242,7 @@
         }
       },
       "error": "",
-      "elapsed_ms": 1097,
+      "elapsed_ms": 1218,
       "expanded": true
     },
     {
@@ -632,7 +644,7 @@
         "cash_ratio_available": true
       },
       "error": "",
-      "elapsed_ms": 24453,
+      "elapsed_ms": 5411,
       "expanded": true
     },
     {
@@ -1497,7 +1509,7 @@
         ]
       },
       "error": "",
-      "elapsed_ms": 4453,
+      "elapsed_ms": 3965,
       "expanded": true
     },
     {
@@ -10529,7 +10541,7 @@
         }
       },
       "error": "",
-      "elapsed_ms": 5495,
+      "elapsed_ms": 5644,
       "expanded": true
     }
   ]

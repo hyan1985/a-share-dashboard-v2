@@ -403,8 +403,9 @@ class OverviewModule(BaseModule):
         guba = self._guba_sentiment(ctx)
         parts["guba"] = senti.guba_score(guba.get("sentiment"))
         if guba:
+            tail = "（抓取中断，不完整）" if guba.get("partial") else ""
             details["guba"] = (f"股吧 {guba['posts']} 条，"
-                               f"看多 {guba['bull_posts']} / 看空 {guba['bear_posts']}")
+                               f"看多 {guba['bull_posts']} / 看空 {guba['bear_posts']}{tail}")
 
         current = senti.composite(parts)
 
@@ -420,7 +421,8 @@ class OverviewModule(BaseModule):
         result["percentile_basis"] = "按不含股吧分项的同一口径回算"
         if guba:
             result["note"] = (f"含股吧文本情绪（{guba['posts']} 条帖子，"
-                              f"多空净分 {guba['sentiment']:+.2f}）")
+                              f"多空净分 {guba['sentiment']:+.2f}）"
+                              + ("，抓取中途中断，样本不完整" if guba.get("partial") else ""))
         else:
             result["note"] = "股吧情绪未获取（先执行 make fetch），已按可用分项归一化"
         return result
@@ -432,7 +434,13 @@ class OverviewModule(BaseModule):
             return {}
         if getattr(self, "_lexicon", None) is None:
             self._lexicon = text_kit.load_lexicon()
-        return text_kit.analyze(posts, self._lexicon)
+        result = text_kit.analyze(posts, self._lexicon)
+        # 抓一半挂掉时 fetcher 会写 .partial 标记；看板上要标出来，
+        # 否则读者会以为这是完整一天的样本。
+        marker = ctx.store.dated_path("guba", ctx.trade_date).with_suffix(".partial")
+        if marker.exists():
+            result["partial"] = True
+        return result
 
     def _sentiment_history(self, ctx: Ctx, limit_hist: dict,
                            amount_hist: pd.Series) -> pd.Series:

@@ -65,6 +65,8 @@ REFERENCE_TABLES = ("stock_basic",)
 FINANCIAL_TABLE = "fina_indicator"
 DIVIDEND_TABLE = "dividend"      # 以 ts_code 为分区键（不是日期）
 GUBA_TABLE = "guba"              # 股吧帖子，按交易日分区
+# 中途失败时，落到目标日期的帖子少于这个数就不写（样本太小，分数没意义）
+GUBA_PARTIAL_MIN_POSTS = 200
 GAP_SCAN_DAYS = 30                       # 增量时只补最近一个月的缺口
 
 FINANCIAL_API = "fina_indicator_vip"     # 按报告期一次拉全市场，需 5000 积分
@@ -108,6 +110,24 @@ def fetch_dividend_history(client, store: ParquetStore, trade_date: str,
             "candidates": len(codes)}
 
 
+def _guba_marker(store: ParquetStore, trade_date: str):
+    """「这天的股吧数据不完整」的标记文件，和 parquet 放一起。"""
+    return store.dated_path(GUBA_TABLE, trade_date).with_suffix(".partial")
+
+
+def _save_guba_partial(store: ParquetStore, trade_date: str, day: str,
+                       raw: pd.DataFrame, reason: str) -> int:
+    """抓一半挂了也别把已经拿到的丢了，够数就按「不完整」写入。"""
+    if raw is None or raw.empty or "publish_date" not in raw.columns:
+        return 0
+    today = raw[raw["publish_date"] == day].reset_index(drop=True)
+    if len(today) < GUBA_PARTIAL_MIN_POSTS:
+        return 0
+    store.write_dated(GUBA_TABLE, trade_date, today)
+    _guba_marker(store, trade_date).write_text(reason, encoding="utf-8")
+    return int(len(today))
+
+
 def fetch_guba(store: ParquetStore, trade_date: str,
                max_pages: int = 40, force: bool = False,
                verbose: bool = True) -> Dict[str, int]:
@@ -133,14 +153,19 @@ def fetch_guba(store: ParquetStore, trade_date: str,
     try:
         raw = guba_crawler.fetch_posts(target_date=day, max_pages=max_pages,
                                        verbose=verbose)
-    except guba_crawler.GubaBlocked as exc:
-        # 以前这里什么都没打印：验证页被当成"没有帖子"，看板少一个分项也没人知道。
-        if verbose:
-            print(f"    ⚠ 股吧被东财风控拦住了（{exc}）"
-                  f"，已翻到第 {exc.page} 页、拿到 {len(exc.partial)} 条但没写入；"
-                  f"{day} 记为缺失，稍后可执行 tools/backfill_guba.py 重补")
-        return {"fetched": 0, "skipped": 0, "failed": 1, "posts": 0,
-                "error": f"身份核实（第 {exc.page} 页）"}
+    except guba_crawler.GubaError as exc:
+        # 抓一半挂了也先落盘：2026-12-01 已经翻了 30 页（2400 多条），
+        # 就因为第 31 页换出口失败整轮作废，看板上白白空一格。
+        saved = _save_guba_partial(store, trade_date, day, exc.partial, str(exc))
+        if verbose and saved:
+            print(f"    ⚠ 股吧中途失败（{exc}），只拿到 {saved} 条 {day} 的帖子，"
+                  f"按「不完整」写入；稍后可用 tools/backfill_guba.py --force 重补")
+        elif verbose:
+            print(f"    ✗ 股吧抓取失败: {exc}"
+                  f"（第 {exc.page} 页中断，拿到的 {len(exc.partial)} 条不够用，未写入）")
+        return {"fetched": 1 if saved else 0, "skipped": 0,
+                "failed": 0 if saved else 1, "posts": saved,
+                "error": f"{exc}（第 {exc.page} 页）"}
     except Exception as exc:                     # noqa: BLE001
         if verbose:
             print(f"    ✗ 股吧抓取失败: {type(exc).__name__}: {exc}")
@@ -161,6 +186,7 @@ def fetch_guba(store: ParquetStore, trade_date: str,
                 "error": f"{day} 无帖子（翻页不够或日期不对）"}
 
     store.write_dated(GUBA_TABLE, trade_date, today)
+    _guba_marker(store, trade_date).unlink(missing_ok=True)   # 完整数据，清掉标记
     if verbose:
         print(f"    股吧：{day} 共 {len(today)} 条")
     return {"fetched": 1, "skipped": 0, "failed": 0, "posts": int(len(today))}

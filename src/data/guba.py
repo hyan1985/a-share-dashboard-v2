@@ -58,6 +58,9 @@ SSH_KEY = os.environ.get("GUBA_SSH_KEY", "~/.ssh/okxbot_vps")
 TRANSPORT = (os.environ.get("GUBA_TRANSPORT") or "auto").strip().lower()
 # 第三个出口：Fastlink（HK）。跟家宽、VPS 都不是同一个 IP，谁能过就用谁
 PROXY = os.environ.get("GUBA_PROXY", "http://127.0.0.1:7890")
+# ssh 连接复用用的 socket，放在 %C（连接哈希）上，多个进程互不打架
+_CONTROL_PATH = os.environ.get(
+    "GUBA_SSH_CONTROL", str(Path.home() / ".ssh" / "cm-guba-%C"))
 
 
 class GubaError(RuntimeError):
@@ -112,23 +115,34 @@ def _get_ssh(url: str, headers: Dict[str, str], timeout: int) -> str:
         "-o", "BatchMode=yes",                # 绝不弹密码/指纹提示
         "-o", "ConnectTimeout=10",
         "-o", "StrictHostKeyChecking=accept-new",
+        # 抓一天要十几页 = 十几次 ssh。每次重新握手，在跨境链路上任何一个包
+        # 丢了就整轮失败（2026-12-02 第 4 页就因为握手超时挂掉）。
+        # ControlMaster 让第一页建立连接、后面复用同一个 TCP。
+        "-o", "ControlMaster=auto",
+        "-o", f"ControlPath={_CONTROL_PATH}",
+        "-o", "ControlPersist=180",
         SSH_HOST, remote,
     ]
 
-    try:
-        proc = subprocess.run(args, capture_output=True, text=True,
-                              timeout=timeout + 20)
-    except (OSError, subprocess.SubprocessError) as exc:
-        raise GubaUnavailable(f"ssh 调用失败: {type(exc).__name__}") from exc
-
-    if proc.returncode != 0:
-        detail = (proc.stderr or "").strip().splitlines()
-        raise GubaUnavailable(detail[-1] if detail else f"curl exit {proc.returncode}")
-    text = proc.stdout
-    # ssh 理论上可能混进 MOTD，拿不到页面骨架就当作失败
-    if "article_list" not in text and not _looks_blocked(text):
-        raise GubaUnavailable("VPS 返回的不是股吧列表页")
-    return text
+    last_error = "未知错误"
+    for attempt in range(2):                 # 复用连接也会遇到抖动，重试一次
+        try:
+            proc = subprocess.run(args, capture_output=True, text=True,
+                                  timeout=timeout + 20)
+        except (OSError, subprocess.SubprocessError) as exc:
+            last_error = f"ssh 调用失败: {type(exc).__name__}"
+        else:
+            if proc.returncode == 0:
+                text = proc.stdout
+                # ssh 理论上可能混进 MOTD，拿不到页面骨架就当作失败
+                if "article_list" in text or _looks_blocked(text):
+                    return text
+                last_error = "VPS 返回的不是股吧列表页"
+            else:
+                detail = (proc.stderr or "").strip().splitlines()
+                last_error = detail[-1] if detail else f"curl exit {proc.returncode}"
+        time.sleep(1.2 * (attempt + 1))
+    raise GubaUnavailable(last_error)
 
 
 def _get_proxy(url: str, headers: Dict[str, str], timeout: int) -> str:
@@ -177,6 +191,12 @@ def _fetch_page(url: str, headers: Dict[str, str],
             text = get(url, headers, timeout)          # type: ignore[operator]
         except GubaUnavailable as exc:
             errors.append(f"{name}: {exc}")
+            continue
+        except Exception as exc:                     # noqa: BLE001
+            # 代理拒绝、连接超时、证书错误……这些都不该炸掉整轮抓取。
+            # 2026-12-01 就是 Fastlink 没启动，requests 抛 ProxyError 直接
+            # 把已经抓到的 30 页全废了（那条路径原本只捕 GubaUnavailable）。
+            errors.append(f"{name}: {type(exc).__name__}")
             continue
         if _looks_blocked(text):
             blocked.append(name)

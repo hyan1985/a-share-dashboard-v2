@@ -25,6 +25,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 
 from src.data import calendar, guba                      # noqa: E402
+from src.data.fetcher import GUBA_PARTIAL_MIN_POSTS      # noqa: E402
 from src.data.store import ParquetStore                  # noqa: E402
 from src.config import DATA_DIR                           # noqa: E402
 
@@ -37,6 +38,11 @@ def _compact(value: str) -> str:
 
 def _day(compact: str) -> str:
     return f"{compact[:4]}-{compact[4:6]}-{compact[6:8]}"
+
+
+def _marker(store: ParquetStore, date: str):
+    """抓一半挂掉时留下的「不完整」标记，这种日期要当缺口重补。"""
+    return store.dated_path(GUBA_TABLE, date).with_suffix(".partial")
 
 
 def main(argv=None) -> int:
@@ -62,7 +68,8 @@ def main(argv=None) -> int:
         parser.error("没给日期：用位置参数，或 --last N")
 
     if not args.force:
-        wanted = [d for d in wanted if not store.has_dated(GUBA_TABLE, d)]
+        wanted = [d for d in wanted
+                  if not store.has_dated(GUBA_TABLE, d) or _marker(store, d).exists()]
     if not wanted:
         print("这些日期都已有数据，无需回补（要重抓加 --force）")
         return 0
@@ -93,7 +100,14 @@ def main(argv=None) -> int:
         if part.empty:
             print(f"  - {date} 没抓到帖子")
             continue
+        # 翻得不够深时某天可能只剩几十条（2026-12-01 就只捞到 162 条）。
+        # 这种样本打分没意义，写进去反而会让看板以为"这天有数据"。
+        if len(part) < GUBA_PARTIAL_MIN_POSTS:
+            print(f"  - {date} 只捞到 {len(part)} 条（<{GUBA_PARTIAL_MIN_POSTS}），"
+                  f"翻页不够深，不写入")
+            continue
         store.write_dated(GUBA_TABLE, date, part)
+        _marker(store, date).unlink(missing_ok=True)
         written += 1
         print(f"  ✓ {date} 写入 {len(part)} 条")
 
