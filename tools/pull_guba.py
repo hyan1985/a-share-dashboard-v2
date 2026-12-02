@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""把 GitHub Actions 抓到的股吧数据拉到本地。
+
+CI 工作日 20:10（北京）抓当天股吧，推到 guba-data 分支；这里按日期取文件，
+放进 data/parquet/guba/。fetch 看到这个文件就会跳过本地抓取。
+拿不到就原样退出（后面 fetch 会自己抓），**不阻断每日流程**。
+
+用法：
+    python tools/pull_guba.py                # 今天
+    python tools/pull_guba.py --date 20261202
+    python tools/pull_guba.py --force        # 本地已有也覆盖
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HERE))
+
+from src.config import DATA_DIR                          # noqa: E402
+
+GUBA_DIR = DATA_DIR / "parquet" / "guba"
+
+
+def _git(*args, stdout=None):
+    return subprocess.run(["git", *args], cwd=HERE, stdout=stdout,
+                          stderr=subprocess.PIPE, text=stdout is None)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="从 guba-data 分支拉当天股吧数据")
+    ap.add_argument("--date", help="YYYYMMDD，默认北京时间今天")
+    ap.add_argument("--remote", default="origin")
+    ap.add_argument("--branch", default="guba-data")
+    ap.add_argument("--force", action="store_true", help="本地已有也覆盖")
+    ap.add_argument("--min-bytes", type=int, default=10000,
+                    help="小于这个体积认为不是有效文件")
+    args = ap.parse_args(argv)
+
+    day = (args.date or (dt.datetime.utcnow() + dt.timedelta(hours=8))
+           .strftime("%Y%m%d")).replace("-", "")[:8]
+    GUBA_DIR.mkdir(parents=True, exist_ok=True)
+    target = GUBA_DIR / f"{day}.parquet"
+
+    if target.exists() and not args.force:
+        print(f"本地已有 {target.name}（{target.stat().st_size // 1024} KB），跳过")
+        return 0
+
+    fetched = _git("fetch", "--depth=1", args.remote, args.branch)
+    if fetched.returncode != 0:
+        print(f"✗ 拉取 {args.branch} 分支失败：{(fetched.stderr or '').strip()[:160]}")
+        return 1
+
+    tmp = target.with_suffix(".tmp")
+    with open(tmp, "wb") as fh:
+        shown = _git("show", f"FETCH_HEAD:{day}.parquet", stdout=fh)
+    if shown.returncode != 0 or not tmp.exists() or tmp.stat().st_size < args.min_bytes:
+        tmp.unlink(missing_ok=True)
+        print(f"✗ {args.branch} 分支里没有 {day}.parquet（或文件太小）")
+        return 1
+
+    tmp.replace(target)
+    print(f"✓ 拉到 {target.name}（{target.stat().st_size // 1024} KB）")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

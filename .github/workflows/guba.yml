@@ -1,0 +1,73 @@
+name: 股吧抓取
+
+# 只干一件事：抓当天股吧，推到 guba-data 分支。
+#
+# 为什么不放在每日任务里：Mac 每天 20:30（已挪到 21:10）要的是「当天」的股吧，
+# 而每日任务在北京 08:30 左右跑，目标交易日是前一天，抓不到当天。
+# 再加上东财对家宽/VPS 的 IP 有风控（约 60 页就返回「身份核实」），
+# 而 GitHub runner 的 IP 目前没被拦——实测能稳定抓下几千条。
+#
+# 所以：CI 20:10 抓 → 推 guba-data 分支 → Mac 21:10 拉下来直接用；
+# 拉不到就退回本地自己抓（本地三条出口：VPS / 直连 / Fastlink）。
+
+on:
+  schedule:
+    # 20:10 北京时间（UTC 12:10），周一至周五
+    - cron: "10 12 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: guba-fetch
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      # 不算 requirements 全量：这里只要 requests + pandas + pyarrow
+      - run: pip install "pandas>=1.5,<3" "pyarrow>=10,<20" "requests>=2.31,<3"
+
+      - name: 抓当天股吧
+        run: python tools/fetch_guba_ci.py --out guba-out
+
+      - name: 推到 guba-data 分支
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          ls -lh guba-out
+          git config --global user.name "guba-bot"
+          git config --global user.email "guba-bot@users.noreply.github.com"
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+          rm -rf /tmp/guba-data
+          # 分支不存在就从默认分支开一个 orphan，只放数据文件
+          if git ls-remote --exit-code --heads "$URL" guba-data >/dev/null 2>&1; then
+            git clone --depth=1 --branch guba-data "$URL" /tmp/guba-data
+          else
+            echo "guba-data 分支还不存在，新建一个"
+            git clone --depth=1 "$URL" /tmp/guba-data
+            git -C /tmp/guba-data checkout --orphan guba-data
+            git -C /tmp/guba-data rm -rf --cached . >/dev/null
+            find /tmp/guba-data -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          fi
+
+          cp guba-out/*.parquet /tmp/guba-data/
+          cd /tmp/guba-data
+          git add -A
+          if git diff --cached --quiet; then
+            echo "文件没变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "guba: $(date -u '+%Y-%m-%d %H:%M') UTC"
+          git push origin HEAD:guba-data
