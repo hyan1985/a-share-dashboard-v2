@@ -16,6 +16,7 @@ import argparse
 import datetime as dt
 import os
 import subprocess
+import time
 import sys
 from pathlib import Path
 
@@ -36,15 +37,21 @@ _GIT_FALLBACKS = (
 )
 
 
-def _git(*args, stdout=None):
+def _git(*args, stdout=None, timeout=None):
     return subprocess.run(["git", *args], cwd=HERE, stdout=stdout,
-                          stderr=subprocess.PIPE, text=stdout is None)
+                          stderr=subprocess.PIPE, text=stdout is None,
+                          timeout=timeout)
 
 
-def _fetch_branch(remote: str, branch: str):
+def _fetch_branch(remote: str, branch: str, timeout: int = 25):
+    """直连挂住的时候 git 会自己等两三分钟，必须给每次尝试加超时。"""
     last = None
     for extra in _GIT_FALLBACKS:
-        last = _git(*extra, "fetch", "--depth=1", remote, branch)
+        try:
+            last = _git(*extra, "fetch", "--depth=1", remote, branch, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            print(f"  （{extra or ['直连']} 超时 {timeout}s，换下一种）")
+            continue
         if last.returncode == 0:
             return None
     return last
@@ -58,6 +65,8 @@ def main(argv=None) -> int:
     ap.add_argument("--force", action="store_true", help="本地已有也覆盖")
     ap.add_argument("--min-bytes", type=int, default=10000,
                     help="小于这个体积认为不是有效文件")
+    ap.add_argument("--wait", type=int, default=0,
+                    help="文件还没出来时最多等多少秒（每 2 分钟重试一次）")
     args = ap.parse_args(argv)
 
     day = (args.date or (dt.datetime.utcnow() + dt.timedelta(hours=8))
@@ -69,22 +78,34 @@ def main(argv=None) -> int:
         print(f"本地已有 {target.name}（{target.stat().st_size // 1024} KB），跳过")
         return 0
 
-    failed = _fetch_branch(args.remote, args.branch)
-    if failed is not None:
-        print(f"✗ 拉取 {args.branch} 分支失败：{(failed.stderr or '').strip()[:160]}")
-        return 1
+    deadline = time.time() + max(args.wait, 0)
+    last_message = ""
+    while True:
+        failed = _fetch_branch(args.remote, args.branch)
+        if failed is None and _extract(day, target, args.min_bytes):
+            print(f"✓ 拉到 {target.name}（{target.stat().st_size // 1024} KB）")
+            return 0
+        last_message = ("拉取分支失败：" + (failed.stderr or "").strip()[:160]
+                        if failed is not None else
+                        f"{args.branch} 分支里还没有 {day}.parquet")
+        # CI 的 schedule 常晚十几分钟，等到文件出现再走，别急着退回本地抓
+        if time.time() >= deadline:
+            print(f"✗ {last_message}")
+            return 1
+        nap = min(120, max(1, int(deadline - time.time())))
+        print(f"… {last_message}，{nap} 秒后重试")
+        time.sleep(nap)
 
+
+def _extract(day: str, target, min_bytes: int) -> bool:
     tmp = target.with_suffix(".tmp")
     with open(tmp, "wb") as fh:
         shown = _git("show", f"FETCH_HEAD:{day}.parquet", stdout=fh)
-    if shown.returncode != 0 or not tmp.exists() or tmp.stat().st_size < args.min_bytes:
+    if shown.returncode != 0 or not tmp.exists() or tmp.stat().st_size < min_bytes:
         tmp.unlink(missing_ok=True)
-        print(f"✗ {args.branch} 分支里没有 {day}.parquet（或文件太小）")
-        return 1
-
+        return False
     tmp.replace(target)
-    print(f"✓ 拉到 {target.name}（{target.stat().st_size // 1024} KB）")
-    return 0
+    return True
 
 
 if __name__ == "__main__":

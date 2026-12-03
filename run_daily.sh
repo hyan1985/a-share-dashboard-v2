@@ -8,8 +8,9 @@ set +a
 
 echo "[$(date '+%F %T')] pull-guba"
 # GitHub Actions 每天 20:10 抓当天股吧、推到 guba-data 分支；这里取回来。
-# 拿不到就退回本地自己抓（fetch 里会试 VPS / 直连 / Fastlink 三条出口）。
-python3 tools/pull_guba.py || echo "（没拉到 CI 抓的股吧，后面自己抓）"
+# CI 的 schedule 常晚十几分钟，所以最多等 15 分钟再放弃；
+# 真拿不到就退回本地自己抓（fetch 里会试 VPS / 直连 / Fastlink 三条出口）。
+python3 tools/pull_guba.py --wait 900 || echo "（没拉到 CI 抓的股吧，后面自己抓）"
 
 echo "[$(date '+%F %T')] fetch"
 python3 -m src.cli fetch

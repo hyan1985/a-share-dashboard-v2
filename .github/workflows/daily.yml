@@ -2,8 +2,11 @@ name: 每日更新看板
 
 on:
   schedule:
-    # 21:30 北京时间（UTC 13:30）。18:30 太早，tushare 当天日线还没清洗完
-    - cron: "0 10 * * 1-5"
+    # 21:10 北京时间（UTC 13:10）：tushare 当日日线 18 点前就清洗完，
+    # 股吧抓取 20:10 也跑完了，这个点两样都齐。
+    # 第二条 00:30 北京（UTC 16:30）是兜底：GitHub 的 schedule 实测会晚
+    # 5~15 小时，甚至整次丢弃；多一条就多一次机会，晚到的也会重算同一个交易日。
+    - cron: "10 13 * * 1-5"
     - cron: "30 16 * * 0-5"
   workflow_dispatch:
 
@@ -39,6 +42,25 @@ jobs:
           path: data
           key: ashare-data-${{ github.run_id }}
           restore-keys: ashare-data-
+
+      # 股吧由「股吧抓取」workflow 20:10 抓好、推到 guba-data 分支。
+      # 这里把最近几天的取回来，fetch 看到已有文件就跳过抓取，
+      # 看板也就有股吧情绪这一项了（CI 自己抓会被东财风控）。
+      - name: 拉取股吧数据
+        run: |
+          set -uo pipefail
+          mkdir -p data/parquet/guba
+          if git fetch --depth=1 origin guba-data 2>/dev/null \
+             || git -c http.version=HTTP/1.1 fetch --depth=1 origin guba-data 2>/dev/null; then
+            for f in $(git ls-tree --name-only FETCH_HEAD | grep '\.parquet$' | sort | tail -3); do
+              if [ ! -s "data/parquet/guba/$f" ]; then
+                git show "FETCH_HEAD:$f" > "data/parquet/guba/$f" && echo "取到 $f"
+              fi
+            done
+          else
+            echo "guba-data 分支取不到，跳过（看板会显示股吧数据缺失）"
+          fi
+          ls -lh data/parquet/guba/ || true
 
       - name: 增量更新（已缓存数据时）
         if: hashFiles('data/.watermark.json') != ''
