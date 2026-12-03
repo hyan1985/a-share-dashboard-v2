@@ -24,28 +24,91 @@ def _tone_class(tone: str) -> str:
 
 # ---------------- 总览 ----------------
 
-def _verdict(regime, sentiment, risk, levels, close):
-    """一句话结论：今天什么状态、要不要动手。
+def _verdict(ctx: dict, close):
+    """一句话结论：未来几天最该防什么。
 
-    原来页面把 6 个指标、2 个分数、3 个点位平铺出来，
-    看完不知道该干什么。这里先给结论，细节放后面。
+    不看「该不该动手」，只看风险在哪一侧（2026-12-03 改）：
+      基线 = 大跌风险分（结构拥挤 / 恐慌扩散 / 破位）
+      位置 = 情绪分位（越贵，追高后的回撤风险越大）
+      脆弱 = 炸板率、连板高度（短线接力会不会断层）
+      距离 = 距破位位 / 突破位还剩多少
+
+    只挑「最该防的那一件事」写进主句，其余放判据行——一句话塞四五个
+    判断等于没判断。也不写「按计划执行」这种空话，它既不是预测也不是风险。
     """
-    risk_score = float((risk or {}).get("score") or 0)
-    sent_score = float((sentiment or {}).get("score") or 50)
-    label = (regime or {}).get("label", "")
-    tone = (regime or {}).get("tone", "flat")
+    risk = ctx.get("risk") or {}
+    sent = ctx.get("sentiment") or {}
+    regime = ctx.get("regime") or {}
+    levels = ctx.get("levels") or {}
+    limit = ctx.get("limit") or {}
 
-    if risk_score >= 60:
-        return "风险偏高，不追高、不加仓", "warn"
-    if sent_score <= 25:
-        return "情绪冰点，可以留意机会（不是叫你重仓）", "cold"
-    if sent_score >= 78:
-        return "情绪过热，别追", "warn"
-    if tone == "cold":
-        return f"{label}，位置偏低，按计划执行", "cold"
-    if tone == "warm":
-        return f"{label}，情绪回暖，按计划执行", "warm"
-    return f"{label}，方向不明，按计划执行", "flat"
+    risk_score = float(risk.get("total") or risk.get("score") or 0)
+    sent_score = float(sent.get("score") or 50)
+    pct = _as_float(sent.get("percentile"))
+    label = regime.get("label") or "行情不明"
+
+    breakout = levels.get("breakout") or {}
+    breakdown = levels.get("breakdown") or {}
+    bo_pct = _as_float(breakout.get("distance_pct"))
+    bd_pct = _as_float(breakdown.get("distance_pct"))
+    broken = _as_float(limit.get("broken_ratio"))
+    ladder = _as_float(limit.get("ladder")) or 0
+    ups = _as_float(limit.get("up")) or 0
+
+    # 1) 基线：大跌风险
+    if risk_score >= 70:
+        base, tone = "下跌风险偏高", "warn"
+    elif risk_score >= 55:
+        base, tone = "下跌风险中性偏高", "warn"
+    elif risk_score >= 30:
+        base, tone = "下跌风险中性", "flat"
+    else:
+        base, tone = "下跌风险偏低", "warm"
+
+    # 2) 最该防的那一件事（按优先级取一条）
+    if bd_pct is not None and bd_pct >= -2.0:
+        watch = f"距破位位只剩 {abs(bd_pct):.1f}%，防的是破位后的加速"
+        tone = "warn"
+    elif pct is not None and pct >= 85:
+        watch = f"情绪已到近一年 {pct:.0f}% 分位，防的是追高后的回撤"
+        tone = "warn"
+    elif pct is not None and pct <= 15:
+        watch = f"情绪在近一年 {pct:.0f}% 分位低位，风险是接刀不是踏空"
+        tone = "cold"
+    elif broken is not None and broken >= 0.35 and ups >= 30:
+        watch = f"炸板率 {broken * 100:.0f}%，防的是高位接力断层"
+        tone = "warn"
+    elif risk_score >= 70:
+        watch = "结构拥挤，防的是补跌式普跌"
+        tone = "warn"
+    elif bo_pct is not None and 0 <= bo_pct <= 1.0:
+        watch = f"上方 {breakout.get('price', 0):.0f} 是密集压力，防冲关失败回落"
+    else:
+        watch = "看不到单边风险，主要风险是节奏做反"
+
+    # 3) 判据：
+    dims = [d for d in (risk.get("dimensions") or []) if d.get("available")]
+    dim_txt = "、".join(f"{d['label']}{d['score']:.0f}" for d in dims)
+    bits = [f"大跌风险 {risk_score:.0f}/100" + (f"（{dim_txt}）" if dim_txt else "")]
+    if pct is not None:
+        bits.append(f"情绪 {sent_score:.0f} 分 · 近一年 {pct:.0f}% 分位")
+    else:
+        bits.append(f"情绪 {sent_score:.0f} 分")
+    if bo_pct is not None and breakout.get("price"):
+        bits.append(f"突破位 {float(breakout['price']):.0f}（{bo_pct:+.1f}%）")
+    if bd_pct is not None and breakdown.get("price"):
+        bits.append(f"破位位 {float(breakdown['price']):.0f}（{bd_pct:+.1f}%）")
+    if broken is not None:
+        bits.append(f"炸板率 {broken * 100:.0f}% · 最高 {int(ladder)} 连板")
+
+    return f"{label}，{base}；{watch}", tone, " · ".join(bits)
+
+
+def _as_float(value):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
 
 
 def _distance(level, close):
@@ -97,8 +160,7 @@ def _render_overview(r: ModuleResult) -> str:
 
     levels_html = _render_levels(levels, index_row.get("close"))
 
-    verdict, vtone = _verdict(regime, c.get("sentiment"), risk, levels,
-                              index_row.get("close"))
+    verdict, vtone, why = _verdict(c, index_row.get("close"))
     sent_score = float((c.get("sentiment") or {}).get("score") or 50)
     risk_score = float(risk.get("score") or 0)
 
@@ -117,6 +179,7 @@ def _render_overview(r: ModuleResult) -> str:
       <span class="{direction}">{_e(f"{pct:+.2f}%")}</span>
       · 涨跌 {_e(f"{breadth.get('up', 0)}/{breadth.get('down', 0)}")}
       · 成交 {_e(_fmt_yi_amount(amount_ctx))}</div>
+    <div class="verdict-why">判据：{_e(why)}</div>
   </div>
 
   <div class="temps">

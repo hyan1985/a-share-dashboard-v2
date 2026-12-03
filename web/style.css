@@ -447,6 +447,9 @@ table th, table td { padding: 9px 12px; line-height: 1.6; }
 .verdict.flat { border-left-color: #6b7280; }
 .verdict-main { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
 .verdict-sub { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* 判据行：为什么这么判。单独占一行，别和主句挤在一起 */
+.verdict-why { flex-basis: 100%; margin-top: 2px; font-size: 12.5px; line-height: 1.5;
+  color: var(--muted); font-variant-numeric: tabular-nums; opacity: .9; }
 
 .temps { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
 .temp { padding: 14px 16px; background: var(--bg2); border-radius: 12px; border: 1px solid var(--line); }
