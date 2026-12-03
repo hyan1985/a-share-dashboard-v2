@@ -67,7 +67,7 @@ def _verdict(ctx: dict, close):
 
     # 2) 最该防的那一件事（按优先级取一条）
     if bd_pct is not None and bd_pct >= -2.0:
-        watch = f"距破位位只剩 {abs(bd_pct):.1f}%，防的是破位后的加速"
+        watch = "即将破位，防破位后的加速"
         tone = "warn"
     elif pct is not None and pct >= 85:
         watch = f"情绪已到近一年 {pct:.0f}% 分位，防的是追高后的回撤"

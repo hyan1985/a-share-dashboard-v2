@@ -41,7 +41,8 @@ class VerdictTest(unittest.TestCase):
     def test_near_breakdown_takes_priority(self):
         """离破位位只剩 1% 时，这句话必须先说破位，而不是讲上方压力。"""
         main, tone, _ = _verdict(ctx(risk=20, pct=60, breakdown=-1.0), 3667.76)
-        self.assertIn("破位", main)
+        self.assertIn("即将破位", main)
+        self.assertNotIn("距破位位", main)   # 「距破位位只剩 x%」读着别扭，别写回去
         self.assertEqual(tone, "warn")
 
     def test_overheated_flags_chasing(self):
