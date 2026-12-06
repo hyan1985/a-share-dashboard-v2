@@ -1,6 +1,6 @@
 {
   "trade_date": "2026-12-04",
-  "generated_at": "2026-12-05 21:37",
+  "generated_at": "2026-12-06 21:36",
   "modules": [
     {
       "id": "overview",
@@ -245,7 +245,7 @@
         }
       },
       "error": "",
-      "elapsed_ms": 1178,
+      "elapsed_ms": 1180,
       "expanded": true
     },
     {
@@ -647,7 +647,7 @@
         "cash_ratio_available": true
       },
       "error": "",
-      "elapsed_ms": 5426,
+      "elapsed_ms": 5434,
       "expanded": true
     },
     {
@@ -1505,7 +1505,7 @@
         ]
       },
       "error": "",
-      "elapsed_ms": 3951,
+      "elapsed_ms": 3938,
       "expanded": true
     },
     {
@@ -11347,7 +11347,7 @@
         }
       },
       "error": "",
-      "elapsed_ms": 5778,
+      "elapsed_ms": 5790,
       "expanded": true
     }
   ]
