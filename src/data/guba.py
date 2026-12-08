@@ -52,8 +52,9 @@ CAPTCHA_MARKERS = ("身份核实", "fd_guba_validate")
 
 COLUMNS = ["post_id", "title", "publish_time", "user", "clicks", "comments"]
 
-# VPS 出口（见 handoffs/交接-VPS与代理.md），只在被风控时才真正用到
-SSH_HOST = os.environ.get("GUBA_SSH_HOST", "root@104.223.127.159")
+# VPS 出口（见 handoffs/交接-VPS与代理.md），只在被风控时才真正用到。
+# 地址不写死：这是公开仓库，出现真实 IP 会把它和本人绑定。
+SSH_HOST = (os.environ.get("GUBA_SSH_HOST") or "").strip()
 SSH_KEY = os.environ.get("GUBA_SSH_KEY", "~/.ssh/okxbot_vps")
 TRANSPORT = (os.environ.get("GUBA_TRANSPORT") or "auto").strip().lower()
 # 第三个出口：Fastlink（HK）。跟家宽、VPS 都不是同一个 IP，谁能过就用谁
@@ -101,6 +102,10 @@ def _get_direct(url: str, headers: Dict[str, str], timeout: int) -> str:
 
 def _get_ssh(url: str, headers: Dict[str, str], timeout: int) -> str:
     """在 VPS 上跑 curl 取页面：家宽 IP 被风控时换出口。"""
+    if not SSH_HOST:
+        raise GubaUnavailable(
+            "未配置 GUBA_SSH_HOST，ssh 出口不可用"
+            "（写到 ~/.config/a-share-dashboard/env）")
     # ssh 会把后面的参数拼成一条命令交给远端 shell，所以必须自己加引号，
     # 否则 header 里的 `;` `*` 会被远端 shell 拆开（Accept 头就踩过这个坑）。
     remote = " ".join(shlex.quote(arg) for arg in [

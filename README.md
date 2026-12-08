@@ -48,7 +48,7 @@ make fetch && make run && make view
 | 环境变量 | 默认 | 作用 |
 |---|---|---|
 | `GUBA_TRANSPORT` | `auto` | `auto`（VPS → 直连 → 代理）/ `ssh` / `direct` / `proxy` |
-| `GUBA_SSH_HOST` | `root@104.223.127.159` | VPS 地址 |
+| `GUBA_SSH_HOST` | （不内置，见本机 `~/.config/a-share-dashboard/env`） | VPS 地址，形如 `root@<vps-ip>` |
 | `GUBA_SSH_KEY` | `~/.ssh/okxbot_vps` | VPS 私钥 |
 | `GUBA_PROXY` | `http://127.0.0.1:7890` | 第三个出口（Fastlink/HK），置空则不用 |
 
