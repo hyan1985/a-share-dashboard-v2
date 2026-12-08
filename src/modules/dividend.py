@@ -32,6 +32,7 @@ from typing import Dict, List, Optional
 import pandas as pd
 
 from ..context import Ctx
+from ..data import calendar
 from ..kit import dividend as div_kit
 from ..kit import financials as fin_kit
 from ..kit import universe as uni
@@ -56,6 +57,7 @@ DEFAULTS = {
 }
 
 MA_WINDOW = 130          # 用 130 天算 MA120，留点余量
+CASHFLOW_REPORT_LAG_DAYS = 100   # 年报最晚 4/30 披露，往前推 100 天再取
 
 
 
@@ -115,8 +117,17 @@ class DividendModule(BaseModule):
         """
         # 这两张表按报告期存（20251231 这样的目录），不是单文件，
         # 也不是按交易日。取最近一期即可。
+        #
+        # 回测必须按公告日截断：年报最晚 4 月 30 日披露，所以只认
+        # 「报告期 ≤ as_of - 100 天」的报表。不截断的话，2021 年的截面会用到
+        # 2025 年的现金流量表——5 年回测直接作废（2026-12-08 发现）。
+        as_of = str(ctx.trade_date or "")
+        cutoff = calendar.shift_days(as_of, -CASHFLOW_REPORT_LAG_DAYS) if as_of else None
+
         def _latest(table: str):
             dates = ctx.store.list_dates(table)
+            if cutoff:
+                dates = [d for d in dates if d <= cutoff]
             if not dates:
                 return None
             return ctx.store.read_dated(table, [dates[-1]])
@@ -127,14 +138,25 @@ class DividendModule(BaseModule):
             # cashflow_vip 拉不全（单次行数上限），缺的那部分由
             # fetch_cashflow_income 逐只补进 cashflow_extra（按代码存）。
             extra = ctx.store.read_dated("cashflow_extra")
+            if cutoff and extra is not None and not extra.empty:
+                extra = extra[extra["end_date"].astype(str) <= cutoff]
             if cf is not None and extra is not None and not extra.empty:
                 keep = [c for c in cf.columns if c in extra.columns]
                 cf = pd.concat([cf[keep], extra[keep]], ignore_index=True)
-                cf = cf.drop_duplicates("ts_code", keep="last")
         except Exception:
             return {}
         if cf is None or inc is None or cf.empty or inc.empty:
             return {}
+        # 两个坑（2026-12-08 发现）：
+        # 1. cashflow_extra 里连季报一起存了。拿 9 个月的销售额去比整年营收，
+        #    收现比会算成三分之一 —— 只认年报（end_date 以 1231 结尾）。
+        # 2. extra 文件是按日期**倒序**的，中间那句 drop_duplicates(keep="last")
+        #    实际留下的是最老的一行：格力 2025 年的收现比一度被算成 0.07
+        #    （2005 年的销售额 ÷ 2025 年的营收）。必须先排序再去重。
+        for frame in (cf, inc):
+            frame["end_date"] = frame["end_date"].astype(str)
+        cf = cf[cf["end_date"].str.endswith("1231")]
+        inc = inc[inc["end_date"].str.endswith("1231")]
         cf = cf.sort_values("end_date").drop_duplicates("ts_code", keep="last")
         inc = inc.sort_values("end_date").drop_duplicates("ts_code", keep="last")
         m = cf[["ts_code", "c_fr_sale_sg"]].merge(
