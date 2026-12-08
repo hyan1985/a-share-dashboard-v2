@@ -132,25 +132,6 @@ class BacktestReport:
     pick_days: int
     stats: List[HorizonStat] = field(default_factory=list)
 
-    def by_year(self) -> str:
-        """按自然年拆分，看策略在不同市况下是否稳定。"""
-        if not self.periods:
-            return ""
-        buckets: Dict[str, List[PeriodResult]] = {}
-        for p in self.periods:
-            buckets.setdefault(p.date[:4], []).append(p)
-        lines = [f"  {'年份':<6}{'期数':>4}{'策略':>9}{'等权基准':>10}{'超额':>9}"]
-        for year in sorted(buckets):
-            items = buckets[year]
-            cum_s = cum_b = 1.0
-            for item in items:
-                cum_s *= 1.0 + item.ret
-                cum_b *= 1.0 + item.bench
-            lines.append(
-                f"  {year:<6}{len(items):>4}{(cum_s-1)*100:>8.1f}%"
-                f"{(cum_b-1)*100:>9.1f}%{((cum_s-cum_b))*100:>8.1f}%")
-        return "\n".join(lines)
-
     def table(self) -> str:
         header = f"{'周期':<8}{'样本':>6}{'平均':>10}{'中位':>10}{'胜率':>8}{'基准':>10}{'超额':>10}"
         lines = [f"模块 {self.module_id} · {self.start}~{self.end} · "
