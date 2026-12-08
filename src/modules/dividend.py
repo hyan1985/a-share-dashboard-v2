@@ -46,6 +46,9 @@ DEFAULTS = {
     "payout_min": 0.0,
     "payout_max": 1.00,
     "cash_ratio_min": 1.0,
+    # 经营现金流 / 净利润 的下限（按每股口径 ocfps ÷ eps）。1.0 = 原文的
+    # 「经营现金流 > 净利润」。设成 0 等于关掉这道门，回测时用来对照。
+    "ocfps_eps_min": 1.0,
     "ma_long": 120,
     "ma_short": 60,
     "buy_ratio": 0.88,
@@ -245,7 +248,9 @@ class DividendModule(BaseModule):
             if not is_fin and debt is not None and debt > cfg["debt_max"]:
                 continue
             stats["debt"] += 1
-            if ocfps is not None and eps and eps > 0 and ocfps < eps:
+            ocf_need = float(cfg.get("ocfps_eps_min") or 0)
+            if (ocf_need > 0 and ocfps is not None and eps and eps > 0
+                    and ocfps < eps * ocf_need):
                 continue
             stats["cash"] += 1
 
@@ -313,7 +318,9 @@ class DividendModule(BaseModule):
             ]
             risks = []
             if cr is None:
-                risks.append("收现比未校验（缺 cashflow/income 表）")
+                # 区分「整张表没有」和「这只票没拉到」：后者才是常态
+                risks.append("收现比未校验（没有该股的现金流量表数据）"
+                             if cash_ratio else "收现比未校验（缺 cashflow/income 表）")
             if payout is None:
                 risks.append("派息率未校验")
             elif payout > 0.70:

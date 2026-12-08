@@ -18,9 +18,12 @@ dividend:
   pe_max: 20
   yield_min: 0.03
   gross_margin_min: 0.3
-  roe_min: 0.15
+  # 2026-12-08 回测：ROE 15% → 12%，候选翻倍（69→138 个样本）而超额不降
+  # （60 日 +9.36% → +10.07%）。15% 这道门只是在砍人，没换来收益。
+  roe_min: 0.12
   roe_min_streak: 2
   debt_max: 0.65
+  ocfps_eps_min: 1.0      # 经营现金流/净利润 下限（每股口径）；0 = 关闭这道门
   cash_ratio_min: 1.0
   payout_min: 0.0
   payout_max: 1.0

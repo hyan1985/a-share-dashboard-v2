@@ -273,8 +273,15 @@ def fetch_cashflow_income(client, store: ParquetStore, trade_date_compact: str,
         # 比 stock_basic 可靠，也不会因为读法差异返回空。
         snap = store.read_dated("daily_basic", [trade_date_compact])
         all_codes = set(snap["ts_code"]) if not snap.empty else set()
-        cf = store.read_dated("cashflow", [periods[-1]]) if periods else None
+        # 必须用「已经存在的最新一期」：periods[-1] 是当年年报，正常还没披露，
+        # read_dated 返回空 → have 永远是空集 → 每轮都从缺口最前面补同样的 300 只，
+        # 一年也补不完（2026-12-08 发现：日志天天写「已有 0」）。
+        existing = [p for p in periods if store.has_dated("cashflow", p)]
+        cf = store.read_dated("cashflow", [existing[-1]]) if existing else None
         have = set(cf["ts_code"]) if cf is not None and not cf.empty else set()
+        # 逐只补进来的那批也要算「已有」，否则下一轮还是补同样的人。
+        # cashflow_extra 按 ts_code 存文件，文件名就是代码。
+        have |= set(store.list_dates("cashflow_extra"))
         missing = sorted(all_codes - have)[:FILL_BATCH]
         if verbose:
             print(f"  → 收现比补缺：全市场 {len(all_codes)}，已有 {len(have)}，"
