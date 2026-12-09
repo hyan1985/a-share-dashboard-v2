@@ -96,6 +96,9 @@ def total_return_frame(store, codes: Sequence[str],
                             on=["ts_code", "trade_date"], how="left")
         else:
             sub["adj_factor"] = 1.0
+        sub = sub.sort_values(["ts_code", "trade_date"])
+        sub["adj_factor"] = (sub.groupby("ts_code")["adj_factor"]
+                             .transform(lambda s: s.ffill().bfill()))
         sub["px"] = sub["close"].astype(float) * sub["adj_factor"].fillna(1.0)
         frames.append(sub.pivot_table(index="trade_date", columns="ts_code",
                                       values="px"))
@@ -112,6 +115,14 @@ def total_return_frame(store, codes: Sequence[str],
                 d = d.merge(a, on=["ts_code", "trade_date"], how="left")
             else:
                 d["adj_factor"] = 1.0
+            # 缺复权因子的日期不能直接 fillna(1.0)：那等于把「不复权价」和
+            # 「复权价」混在一条序列里。20261208 就踩了这个坑——当天还没拉
+            # adj_factor，于是最后一列是 1502 的原始价，前面全是 13000 的复权价，
+            # 「价格 ÷ 半年线」算出 0.11，红利股几乎全被当成「跌掉 90%」筛掉。
+            # 正确做法：按股票用最近一次可用的因子前向填充。
+            d = d.sort_values(["ts_code", "trade_date"])
+            d["adj_factor"] = (d.groupby("ts_code")["adj_factor"]
+                                .transform(lambda s: s.ffill().bfill()))
             d["px"] = d["close"].astype(float) * d["adj_factor"].fillna(1.0)
             frames.append(d.pivot_table(index="trade_date", columns="ts_code",
                                         values="px"))

@@ -56,7 +56,10 @@ TABLES: Tuple[TableSpec, ...] = (
 )
 
 # 默认只拉看板真正用到的表：每日约 6 次请求
-DEFAULT_TABLES: Tuple[str, ...] = ("daily", "daily_basic", "limit_list_d", "index_daily")
+# adj_factor 必须每天跟着拉：复权价 = 收盘价 × 因子，缺当天的因子会让
+# 「价格 ÷ 半年线」算错（2026-12-08 红利股只剩 4 只就是这个原因）。
+DEFAULT_TABLES: Tuple[str, ...] = ("daily", "daily_basic", "limit_list_d",
+                                   "index_daily", "adj_factor")
 
 TABLE_MAP: Dict[str, TableSpec] = {t.name: t for t in TABLES}
 

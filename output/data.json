@@ -1,6 +1,6 @@
 {
   "trade_date": "2026-12-08",
-  "generated_at": "2026-12-08 21:11",
+  "generated_at": "2026-12-09 10:16",
   "modules": [
     {
       "id": "overview",
@@ -241,7 +241,7 @@
         }
       },
       "error": "",
-      "elapsed_ms": 1635,
+      "elapsed_ms": 1575,
       "expanded": true
     },
     {
@@ -250,40 +250,40 @@
       "kind": "screener",
       "status": "ok",
       "as_of": "2026-12-08",
-      "summary": "20261208 · 通过筛选 4 只，其中买入区 4 只",
+      "summary": "20261208 · 通过筛选 16 只，其中买入区 2 只",
       "candidates": [
         {
-          "code": "002287.SZ",
-          "name": "奇正藏药",
-          "score": 58.03,
-          "industry": "中成药",
+          "code": "002215.SZ",
+          "name": "诺普信",
+          "score": 34.46,
+          "industry": "农药化肥",
           "metrics": {
-            "pe": 16.59,
-            "dv": 3.46,
-            "roe": 14.4,
-            "gross_margin": 83.1,
-            "debt": 27.8,
-            "cash_ratio": 1.14,
-            "payout": 52.8,
-            "dv_annual": 3.44,
-            "dividend_years": 18,
-            "roe_streak": 3,
+            "pe": 9.57,
+            "dv": 4.4,
+            "roe": 16.3,
+            "gross_margin": 37.4,
+            "debt": 63.3,
+            "cash_ratio": 1.01,
+            "payout": 45.4,
+            "dv_annual": 4.4,
+            "dividend_years": 7,
+            "roe_streak": 2,
             "is_financial": false,
-            "price": 18.33,
-            "price_adj": 18.33,
-            "ma120": 33.96,
-            "ma120_adj": 33.96,
-            "deviation": -46.0,
-            "ma60": 32.83,
+            "price": 6.82,
+            "price_adj": 62.89,
+            "ma120": 8.8,
+            "ma120_adj": 81.1,
+            "deviation": -22.5,
+            "ma60": 8.39,
             "reinvest_ok": true,
             "zone": "买入区"
           },
           "reasons": [
-            "PE 16.6",
-            "股息率 3.46%",
-            "ROE 14.4%（连续 3 年）",
-            "毛利率 83%",
-            "负债率 28%"
+            "PE 9.6",
+            "股息率 4.40%",
+            "ROE 16.3%（连续 2 年）",
+            "毛利率 37%",
+            "负债率 63%"
           ],
           "risks": [],
           "badges": [
@@ -291,85 +291,87 @@
           ]
         },
         {
-          "code": "603043.SH",
-          "name": "广州酒家",
-          "score": 45.74,
-          "industry": "食品",
+          "code": "300743.SZ",
+          "name": "天地数码",
+          "score": 25.39,
+          "industry": "IT设备",
           "metrics": {
-            "pe": 17.46,
-            "dv": 3.64,
-            "roe": 12.5,
-            "gross_margin": 31.6,
-            "debt": 39.8,
-            "cash_ratio": 1.13,
-            "payout": 58.3,
-            "dv_annual": 3.3,
+            "pe": 18.44,
+            "dv": 5.33,
+            "roe": 17.0,
+            "gross_margin": 32.0,
+            "debt": 41.2,
+            "cash_ratio": 1.07,
+            "payout": 90.3,
+            "dv_annual": 5.41,
+            "dividend_years": 8,
+            "roe_streak": 2,
+            "is_financial": false,
+            "price": 12.02,
+            "price_adj": 29.95,
+            "ma120": 13.88,
+            "ma120_adj": 34.58,
+            "deviation": -13.4,
+            "ma60": 13.13,
+            "reinvest_ok": true,
+            "zone": "买入区"
+          },
+          "reasons": [
+            "PE 18.4",
+            "股息率 5.33%",
+            "ROE 17.0%（连续 2 年）",
+            "毛利率 32%",
+            "负债率 41%"
+          ],
+          "risks": [
+            "派息率 90% 高于文章建议的 30~70%，留意可持续性"
+          ],
+          "badges": [
+            "buy"
+          ]
+        },
+        {
+          "code": "002605.SZ",
+          "name": "姚记科技",
+          "score": 22.99,
+          "industry": "互联网",
+          "metrics": {
+            "pe": 17.14,
+            "dv": 4.5,
+            "roe": 12.7,
+            "gross_margin": 43.5,
+            "debt": 29.0,
+            "cash_ratio": 1.89,
+            "payout": 44.6,
+            "dv_annual": 3.22,
             "dividend_years": 10,
             "roe_streak": 3,
             "is_financial": false,
-            "price": 15.16,
-            "price_adj": 15.16,
-            "ma120": 22.88,
-            "ma120_adj": 22.88,
-            "deviation": -33.7,
-            "ma60": 23.3,
+            "price": 15.54,
+            "price_adj": 79.44,
+            "ma120": 17.46,
+            "ma120_adj": 89.25,
+            "deviation": -11.0,
+            "ma60": 16.78,
             "reinvest_ok": true,
-            "zone": "买入区"
+            "zone": "观望"
           },
           "reasons": [
-            "PE 17.5",
-            "股息率 3.64%",
-            "ROE 12.5%（连续 3 年）",
-            "毛利率 32%",
-            "负债率 40%"
+            "PE 17.1",
+            "股息率 4.50%",
+            "ROE 12.7%（连续 3 年）",
+            "毛利率 44%",
+            "负债率 29%"
           ],
           "risks": [],
           "badges": [
-            "buy"
-          ]
-        },
-        {
-          "code": "688616.SH",
-          "name": "西力科技",
-          "score": 44.87,
-          "industry": "电器仪表",
-          "metrics": {
-            "pe": 16.9,
-            "dv": 3.15,
-            "roe": 12.1,
-            "gross_margin": 33.1,
-            "debt": 19.5,
-            "cash_ratio": 1.14,
-            "payout": 50.8,
-            "dv_annual": 3.2,
-            "dividend_years": 6,
-            "roe_streak": 2,
-            "is_financial": false,
-            "price": 9.37,
-            "price_adj": 9.37,
-            "ma120": 13.96,
-            "ma120_adj": 13.96,
-            "deviation": -32.9,
-            "ma60": 13.67,
-            "reinvest_ok": true,
-            "zone": "买入区"
-          },
-          "reasons": [
-            "PE 16.9",
-            "股息率 3.15%",
-            "ROE 12.1%（连续 2 年）",
-            "毛利率 33%",
-            "负债率 19%"
-          ],
-          "risks": [],
-          "badges": [
-            "buy"
+            "hold"
           ]
         },
         {
           "code": "603132.SH",
           "name": "金徽股份",
-          "score": 34.41,
+          "score": 21.04,
           "industry": "铅锌",
           "metrics": {
             "pe": 17.77,
@@ -384,13 +386,13 @@
             "roe_streak": 2,
             "is_financial": false,
             "price": 15.31,
-            "price_adj": 15.31,
-            "ma120": 19.73,
-            "ma120_adj": 19.73,
-            "deviation": -22.4,
-            "ma60": 19.53,
+            "price_adj": 17.97,
+            "ma120": 16.83,
+            "ma120_adj": 19.75,
+            "deviation": -9.0,
+            "ma60": 16.68,
             "reinvest_ok": true,
-            "zone": "买入区"
+            "zone": "观望"
           },
           "reasons": [
             "PE 17.8",
@@ -403,7 +405,476 @@
             "派息率 78% 高于文章建议的 30~70%，留意可持续性"
           ],
           "badges": [
-            "buy"
+            "hold"
+          ]
+        },
+        {
+          "code": "688616.SH",
+          "name": "西力科技",
+          "score": 20.91,
+          "industry": "电器仪表",
+          "metrics": {
+            "pe": 16.9,
+            "dv": 3.15,
+            "roe": 12.1,
+            "gross_margin": 33.1,
+            "debt": 19.5,
+            "cash_ratio": 1.14,
+            "payout": 50.8,
+            "dv_annual": 3.2,
+            "dividend_years": 6,
+            "roe_streak": 2,
+            "is_financial": false,
+            "price": 9.37,
+            "price_adj": 12.74,
+            "ma120": 10.29,
+            "ma120_adj": 13.99,
+            "deviation": -8.9,
+            "ma60": 10.09,
+            "reinvest_ok": true,
+            "zone": "观望"
+          },
+          "reasons": [
+            "PE 16.9",
+            "股息率 3.15%",
+            "ROE 12.1%（连续 2 年）",
+            "毛利率 33%",
+            "负债率 19%"
+          ],
+          "risks": [],
+          "badges": [
+            "hold"
+          ]
+        },
+        {
+          "code": "002287.SZ",
+          "name": "奇正藏药",
+          "score": 17.91,
+          "industry": "中成药",
+          "metrics": {
+            "pe": 16.59,
+            "dv": 3.46,
+            "roe": 14.4,
+            "gross_margin": 83.1,
+            "debt": 27.8,
+            "cash_ratio": 1.14,
+            "payout": 52.8,
+            "dv_annual": 3.44,
+            "dividend_years": 18,
+            "roe_streak": 3,
+            "is_financial": false,
+            "price": 18.33,
+            "price_adj": 32.06,
+            "ma120": 19.48,
+            "ma120_adj": 34.08,
+            "deviation": -5.9,
+            "ma60": 18.9,
+            "reinvest_ok": true,
+            "zone": "观望"
+          },
+          "reasons": [
+            "PE 16.6",
+            "股息率 3.46%",
+            "ROE 14.4%（连续 3 年）",
+            "毛利率 83%",
+            "负债率 28%"
+          ],
+          "risks": [],
+          "badges": [
+            "hold"
+          ]
+        },
+        {
+          "code": "000848.SZ",
+          "name": "承德露露",
+          "score": 15.4,
+          "industry": "软饮料",
+          "metrics": {
+            "pe": 12.9,
+            "dv": 6.4,
+            "roe": 18.1,
+            "gross_margin": 44.7,
+            "debt": 34.3,
+            "cash_ratio": 1.14,
+            "payout": 83.3,
+            "dv_annual": 6.38,
+            "dividend_years": 4,
+            "roe_streak": 3,
+            "is_financial": false,
+            "price": 7.84,
+            "price_adj": 240.96,
+            "ma120": 8.12,
+            "ma120_adj": 249.44,
+            "deviation": -3.4,
+            "ma60": 7.96,
+            "reinvest_ok": true,
+            "zone": "观望"
+          },
+          "reasons": [
+            "PE 12.9",
+            "股息率 6.40%",
+            "ROE 18.1%（连续 3 年）",
+            "毛利率 45%",
+            "负债率 34%"
+          ],
+          "risks": [
+            "派息率 83% 高于文章建议的 30~70%，留意可持续性",
+            "连续分红仅 4 年"
+          ],
+          "badges": [
+            "hold"
+          ]
+        },
+        {
+          "code": "920892.BJ",
+          "name": "广咨国际",
+          "score": 14.45,
+          "industry": "建筑工程",
+          "metrics": {
+            "pe": 15.76,
+            "dv": 5.74,
+            "roe": 24.0,
+            "gross_margin": 38.5,
+            "debt": 50.4,
+            "cash_ratio": 1.12,
+            "payout": 95.2,
+            "dv_annual": 5.74,
+            "dividend_years": 5,
+            "roe_streak": 3,
+            "is_financial": false,
+            "price": 10.45,
+            "price_adj": 29.17,
+            "ma120": 10.71,
+            "ma120_adj": 29.91,
+            "deviation": -2.5,
+            "ma60": 10.6,
+            "reinvest_ok": true,
+            "zone": "观望"
+          },
+          "reasons": [
+            "PE 15.8",
+            "股息率 5.74%",
+            "ROE 24.0%（连续 3 年）",
+            "毛利率 39%",
+            "负债率 50%"
+          ],
+          "risks": [
+            "派息率 95% 高于文章建议的 30~70%，留意可持续性"
+          ],
+          "badges": [
+            "hold"
+          ]
+        },
+        {
+          "code": "002833.SZ",
+          "name": "弘亚数控",
+          "score": 12.72,
+          "industry": "专用机械",
+          "metrics": {
+            "pe": 16.78,
+            "dv": 5.15,
+            "roe": 15.0,
+            "gross_margin": 32.1,
+            "debt": 29.7,
+            "cash_ratio": 1.08,
+            "payout": 89.1,
+            "dv_annual": 5.19,
+            "dividend_years": 11,
+            "roe_streak": 3,
+            "is_financial": false,
+            "price": 17.34,
+            "price_adj": 71.41,
+            "ma120": 17.47,
+            "ma120_adj": 71.93,
+            "deviation": -0.7,
+            "ma60": 17.42,
+            "reinvest_ok": true,
+            "zone": "观望"
+          },
+          "reasons": [
+            "PE 16.8",
+            "股息率 5.15%",
+            "ROE 15.0%（连续 3 年）",
+            "毛利率 32%",
+            "负债率 30%"
+          ],
+          "risks": [
+            "派息率 89% 高于文章建议的 30~70%，留意可持续性"
+          ],
+          "badges": [
+            "hold"
+          ]
+        },
+        {
+          "code": "002275.SZ",
+          "name": "桂林三金",
+          "score": 11.33,
+          "industry": "中成药",
+          "metrics": {
+            "pe": 18.26,
+            "dv": 3.43,
+            "roe": 14.0,
+            "gross_margin": 76.0,
+            "debt": 25.1,
+            "cash_ratio": 1.24,
+            "payout": 67.6,
+            "dv_annual": 3.81,
+            "dividend_years": 18,
+            "roe_streak": 3,
+            "is_financial": false,
+            "price": 13.12,
+            "price_adj": 28.92,
+            "ma120": 13.03,
+            "ma120_adj": 28.72,
+            "deviation": 0.7,
+            "ma60": 13.22,
+            "reinvest_ok": true,
+            "zone": "观望"
+          },
+          "reasons": [
+            "PE 18.3",
+            "股息率 3.43%",
+            "ROE 14.0%（连续 3 年）",
+            "毛利率 76%",
+            "负债率 25%"
+          ],
+          "risks": [],
+          "badges": [
+            "hold"
+          ]
+        },
+        {
+          "code": "300453.SZ",
+          "name": "三鑫医疗",
+          "score": 10.86,
+          "industry": "医疗保健",
+          "metrics": {
+            "pe": 16.95,
+            "dv": 3.18,
+            "roe": 19.0,
+            "gross_margin": 36.0,
+            "debt": 36.0,
+            "cash_ratio": 1.11,
+            "payout": 58.6,
+            "dv_annual": 3.18,
+            "dividend_years": 12,
+            "roe_streak": 3,
+            "is_financial": false,
+            "price": 9.43,
+            "price_adj": 70.08,
+            "ma120": 9.32,
+            "ma120_adj": 69.29,
+            "deviation": 1.1,
+            "ma60": 9.24,
+            "reinvest_ok": true,
+            "zone": "观望"
+          },
+          "reasons": [
+            "PE 17.0",
+            "股息率 3.18%",
+            "ROE 19.0%（连续 3 年）",
+            "毛利率 36%",
+            "负债率 36%"
+          ],
+          "risks": [],
+          "badges": [
+            "hold"
+          ]
+        },
+        {
+          "code": "002372.SZ",
+          "name": "伟星新材",
+          "score": 9.03,
+          "industry": "其他建材",
+          "metrics": {
+            "pe": 18.63,
+            "dv": 3.99,
+            "roe": 14.8,
+            "gross_margin": 41.0,
+            "debt": 23.1,
+            "cash_ratio": 1.12,
+            "payout": 95.7,
+            "dv_annual": 5.19,
+            "dividend_years": 16,
+            "roe_streak": 3,
+            "is_financial": false,
+            "price": 8.67,
+            "price_adj": 87.44,
+            "ma120": 8.42,
+            "ma120_adj": 84.92,
+            "deviation": 3.0,
+            "ma60": 8.41,
+            "reinvest_ok": true,
+            "zone": "观望"
+          },
+          "reasons": [
+            "PE 18.6",
+            "股息率 3.99%",
+            "ROE 14.8%（连续 3 年）",
+            "毛利率 41%",
+            "负债率 23%"
+          ],
+          "risks": [
+            "派息率 96% 高于文章建议的 30~70%，留意可持续性"
+          ],
+          "badges": [
+            "hold"
+          ]
+        },
+        {
+          "code": "002884.SZ",
+          "name": "凌霄泵业",
+          "score": 4.8,
+          "industry": "机械基件",
+          "metrics": {
+            "pe": 14.81,
+            "dv": 5.87,
+            "roe": 19.2,
+            "gross_margin": 35.7,
+            "debt": 7.6,
+            "cash_ratio": 1.04,
+            "payout": 78.7,
+            "dv_annual": 5.87,
+            "dividend_years": 9,
+            "roe_streak": 3,
+            "is_financial": false,
+            "price": 17.03,
+            "price_adj": 107.07,
+            "ma120": 15.89,
+            "ma120_adj": 99.88,
+            "deviation": 7.2,
+            "ma60": 15.82,
+            "reinvest_ok": true,
+            "zone": "观望"
+          },
+          "reasons": [
+            "PE 14.8",
+            "股息率 5.87%",
+            "ROE 19.2%（连续 3 年）",
+            "毛利率 36%",
+            "负债率 8%"
+          ],
+          "risks": [
+            "派息率 79% 高于文章建议的 30~70%，留意可持续性"
+          ],
+          "badges": [
+            "hold"
+          ]
+        },
+        {
+          "code": "603043.SH",
+          "name": "广州酒家",
+          "score": 1.25,
+          "industry": "食品",
+          "metrics": {
+            "pe": 17.46,
+            "dv": 3.64,
+            "roe": 12.5,
+            "gross_margin": 31.6,
+            "debt": 39.8,
+            "cash_ratio": 1.13,
+            "payout": 58.3,
+            "dv_annual": 3.3,
+            "dividend_years": 10,
+            "roe_streak": 3,
+            "is_financial": false,
+            "price": 15.16,
+            "price_adj": 25.44,
+            "ma120": 13.69,
+            "ma120_adj": 22.97,
+            "deviation": 10.8,
+            "ma60": 13.99,
+            "reinvest_ok": true,
+            "zone": "观望"
+          },
+          "reasons": [
+            "PE 17.5",
+            "股息率 3.64%",
+            "ROE 12.5%（连续 3 年）",
+            "毛利率 32%",
+            "负债率 40%"
+          ],
+          "risks": [],
+          "badges": [
+            "hold"
+          ]
+        },
+        {
+          "code": "603998.SH",
+          "name": "方盛制药",
+          "score": -0.54,
+          "industry": "中成药",
+          "metrics": {
+            "pe": 15.0,
+            "dv": 4.03,
+            "roe": 18.4,
+            "gross_margin": 72.0,
+            "debt": 41.0,
+            "cash_ratio": 1.01,
+            "payout": 64.3,
+            "dv_annual": 4.03,
+            "dividend_years": 13,
+            "roe_streak": 3,
+            "is_financial": false,
+            "price": 11.16,
+            "price_adj": 54.66,
+            "ma120": 9.92,
+            "ma120_adj": 48.57,
+            "deviation": 12.5,
+            "ma60": 10.32,
+            "reinvest_ok": true,
+            "zone": "卖出区"
+          },
+          "reasons": [
+            "PE 15.0",
+            "股息率 4.03%",
+            "ROE 18.4%（连续 3 年）",
+            "毛利率 72%",
+            "负债率 41%"
+          ],
+          "risks": [],
+          "badges": [
+            "sell"
+          ]
+        },
+        {
+          "code": "600398.SH",
+          "name": "海澜之家",
+          "score": -8.21,
+          "industry": "服饰",
+          "metrics": {
+            "pe": 16.46,
+            "dv": 9.77,
+            "roe": 12.3,
+            "gross_margin": 44.9,
+            "debt": 45.5,
+            "cash_ratio": 1.08,
+            "payout": 91.1,
+            "dv_annual": 5.89,
+            "dividend_years": 19,
+            "roe_streak": 3,
+            "is_financial": false,
+            "price": 6.96,
+            "price_adj": 89.47,
+            "ma120": 5.79,
+            "ma120_adj": 74.42,
+            "deviation": 20.2,
+            "ma60": 5.98,
+            "reinvest_ok": true,
+            "zone": "卖出区"
+          },
+          "reasons": [
+            "PE 16.5",
+            "股息率 9.77%",
+            "ROE 12.3%（连续 3 年）",
+            "毛利率 45%",
+            "负债率 45%"
+          ],
+          "risks": [
+            "派息率 91% 高于文章建议的 30~70%，留意可持续性"
+          ],
+          "badges": [
+            "sell"
           ]
         }
       ],
@@ -434,12 +905,12 @@
           "debt": 112,
           "cash": 25,
           "dividend": 16,
-          "passed": 4
+          "passed": 16
         },
         "cash_ratio_available": true
       },
       "error": "",
-      "elapsed_ms": 6325,
+      "elapsed_ms": 6007,
       "expanded": true
     },
     {
@@ -463,20 +934,20 @@
             "dividend_years": 11,
             "payout": 31.5,
             "price": 8.29,
-            "ma120": 35.33,
-            "deviation": -76.5,
-            "zone": "买入区",
+            "ma120": 8.94,
+            "deviation": -7.3,
+            "zone": "观望",
             "buy_price": 10.92,
             "gap_pct": -24.1,
-            "yr_position": 0.0,
-            "chg_3m": -77.6,
+            "yr_position": 8.0,
+            "chg_3m": -10.8,
             "overheated": false,
             "risk_reward": null,
-            "upside": 361.2,
+            "upside": 16.0,
             "downside": 0.0,
             "score_value": 100.0,
             "valuation_premium": -24.1,
-            "score_position": 0.0,
+            "score_position": 8.3,
             "score_trend": 0.0,
             "bank_type": "城商行"
           },
@@ -487,7 +958,7 @@
           ],
           "risks": [],
           "badges": [
-            "↑361.2% ↓0.0%",
+            "↑16.0% ↓0.0%",
             "低于买点 24.1%"
           ]
         },
@@ -504,21 +975,21 @@
             "dividend_years": 20,
             "payout": 30.8,
             "price": 19.35,
-            "ma120": 109.48,
-            "deviation": -82.3,
-            "zone": "买入区",
+            "ma120": 18.42,
+            "deviation": 5.0,
+            "zone": "观望",
             "buy_price": 27.6,
             "gap_pct": -29.9,
-            "yr_position": 0.0,
-            "chg_3m": -82.0,
+            "yr_position": 70.0,
+            "chg_3m": 7.9,
             "overheated": false,
-            "risk_reward": null,
-            "upside": 535.5,
-            "downside": 0.0,
+            "risk_reward": 1.28,
+            "upside": 6.1,
+            "downside": 4.8,
             "score_value": 100.0,
             "valuation_premium": -29.9,
-            "score_position": 0.0,
-            "score_trend": 0.0,
+            "score_position": 70.1,
+            "score_trend": 26.4,
             "bank_type": "股份行"
           },
           "reasons": [
@@ -528,7 +999,7 @@
           ],
           "risks": [],
           "badges": [
-            "↑535.5% ↓0.0%",
+            "↑6.1% ↓4.8%",
             "低于买点 29.9%"
           ]
         },
@@ -545,20 +1016,20 @@
             "dividend_years": 10,
             "payout": 28.6,
             "price": 4.23,
-            "ma120": 7.12,
-            "deviation": -40.6,
-            "zone": "买入区",
+            "ma120": 4.24,
+            "deviation": -0.3,
+            "zone": "观望",
             "buy_price": 5.11,
             "gap_pct": -17.2,
-            "yr_position": 0.0,
-            "chg_3m": -41.3,
+            "yr_position": 55.0,
+            "chg_3m": -1.1,
             "overheated": false,
             "risk_reward": null,
-            "upside": 82.0,
+            "upside": 8.1,
             "downside": 0.0,
             "score_value": 83.1,
             "valuation_premium": -17.2,
-            "score_position": 0.0,
+            "score_position": 54.6,
             "score_trend": 0.0,
             "bank_type": "农商行"
           },
@@ -571,7 +1042,7 @@
             "派息率 29% 偏低"
           ],
           "badges": [
-            "↑82.0% ↓0.0%",
+            "↑8.1% ↓0.0%",
             "低于买点 17.2%"
           ]
         },
@@ -588,21 +1059,21 @@
             "dividend_years": 11,
             "payout": 26.4,
             "price": 4.32,
-            "ma120": 7.77,
-            "deviation": -44.4,
-            "zone": "买入区",
+            "ma120": 4.05,
+            "deviation": 6.8,
+            "zone": "观望",
             "buy_price": 5.11,
             "gap_pct": -15.4,
-            "yr_position": 0.0,
-            "chg_3m": -45.1,
+            "yr_position": 80.0,
+            "chg_3m": 5.9,
             "overheated": false,
-            "risk_reward": null,
-            "upside": 100.8,
-            "downside": 0.0,
+            "risk_reward": 0.66,
+            "upside": 4.2,
+            "downside": 6.3,
             "score_value": 73.0,
             "valuation_premium": -15.4,
-            "score_position": 0.0,
-            "score_trend": 0.0,
+            "score_position": 79.6,
+            "score_trend": 19.8,
             "bank_type": "农商行"
           },
           "reasons": [
@@ -614,7 +1085,7 @@
             "派息率 26% 偏低"
           ],
           "badges": [
-            "↑100.8% ↓0.0%",
+            "↑4.2% ↓6.3%",
             "低于买点 15.4%"
           ]
         },
@@ -631,21 +1102,21 @@
             "dividend_years": 15,
             "payout": 28.8,
             "price": 12.19,
-            "ma120": 1587.63,
-            "deviation": -99.2,
-            "zone": "买入区",
+            "ma120": 11.28,
+            "deviation": 8.1,
+            "zone": "观望",
             "buy_price": 14.4,
             "gap_pct": -15.4,
-            "yr_position": 0.0,
-            "chg_3m": -99.3,
-            "overheated": false,
-            "risk_reward": null,
-            "upside": 14410.0,
-            "downside": 0.0,
+            "yr_position": 90.0,
+            "chg_3m": 4.9,
+            "overheated": true,
+            "risk_reward": 0.28,
+            "upside": 2.1,
+            "downside": 7.5,
             "score_value": 72.6,
             "valuation_premium": -15.4,
-            "score_position": 0.0,
-            "score_trend": 0.0,
+            "score_position": 90.1,
+            "score_trend": 16.2,
             "bank_type": "股份行"
           },
           "reasons": [
@@ -657,7 +1128,7 @@
             "派息率 29% 偏低"
           ],
           "badges": [
-            "↑14410.0% ↓0.0%",
+            "↑2.1% ↓7.5%",
             "低于买点 15.4%"
           ]
         },
@@ -674,21 +1145,21 @@
             "dividend_years": 24,
             "payout": 35.4,
             "price": 42.27,
-            "ma120": 266.06,
-            "deviation": -84.1,
-            "zone": "买入区",
+            "ma120": 40.24,
+            "deviation": 5.0,
+            "zone": "观望",
             "buy_price": 45.73,
             "gap_pct": -7.6,
-            "yr_position": 0.0,
-            "chg_3m": -84.5,
+            "yr_position": 82.0,
+            "chg_3m": 2.9,
             "overheated": false,
-            "risk_reward": null,
-            "upside": 593.4,
-            "downside": 0.0,
+            "risk_reward": 0.85,
+            "upside": 4.1,
+            "downside": 4.8,
             "score_value": 32.8,
             "valuation_premium": -7.6,
-            "score_position": 0.0,
-            "score_trend": 0.0,
+            "score_position": 81.7,
+            "score_trend": 9.7,
             "bank_type": "股份行"
           },
           "reasons": [
@@ -698,7 +1169,7 @@
           ],
           "risks": [],
           "badges": [
-            "↑593.4% ↓0.0%",
+            "↑4.1% ↓4.8%",
             "低于买点 7.6%"
           ]
         },
@@ -715,21 +1186,21 @@
             "dividend_years": 11,
             "payout": 20.8,
             "price": 4.46,
-            "ma120": 10.04,
-            "deviation": -55.6,
-            "zone": "买入区",
+            "ma120": 4.27,
+            "deviation": 4.4,
+            "zone": "观望",
             "buy_price": 4.88,
             "gap_pct": -8.5,
-            "yr_position": 0.0,
-            "chg_3m": -57.1,
+            "yr_position": 77.0,
+            "chg_3m": 1.4,
             "overheated": false,
-            "risk_reward": null,
-            "upside": 146.7,
-            "downside": 0.0,
+            "risk_reward": 1.07,
+            "upside": 4.5,
+            "downside": 4.2,
             "score_value": 37.4,
             "valuation_premium": -8.5,
-            "score_position": 0.0,
-            "score_trend": 0.0,
+            "score_position": 77.2,
+            "score_trend": 4.7,
             "bank_type": "农商行"
           },
           "reasons": [
@@ -741,7 +1212,7 @@
             "派息率 21% 偏低"
           ],
           "badges": [
-            "↑146.7% ↓0.0%",
+            "↑4.5% ↓4.2%",
             "低于买点 8.5%"
           ]
         },
@@ -758,21 +1229,21 @@
             "dividend_years": 7,
             "payout": 30.6,
             "price": 7.06,
-            "ma120": 10.04,
-            "deviation": -29.7,
-            "zone": "买入区",
+            "ma120": 6.8,
+            "deviation": 3.8,
+            "zone": "观望",
             "buy_price": 6.74,
             "gap_pct": 4.8,
-            "yr_position": 0.0,
-            "chg_3m": -31.2,
+            "yr_position": 77.0,
+            "chg_3m": 1.9,
             "overheated": false,
-            "risk_reward": null,
-            "upside": 55.8,
-            "downside": 0.0,
+            "risk_reward": 1.42,
+            "upside": 5.2,
+            "downside": 3.7,
             "score_value": 0.0,
             "valuation_premium": 4.8,
-            "score_position": 0.0,
-            "score_trend": 0.0,
+            "score_position": 76.6,
+            "score_trend": 6.3,
             "bank_type": "农商行"
           },
           "reasons": [
@@ -782,7 +1253,7 @@
           ],
           "risks": [],
           "badges": [
-            "↑55.8% ↓0.0%",
+            "↑5.2% ↓3.7%",
             "还需跌 4.8%"
           ]
         },
@@ -799,21 +1270,21 @@
             "dividend_years": 6,
             "payout": 34.0,
             "price": 9.71,
-            "ma120": 11.92,
-            "deviation": -18.6,
-            "zone": "买入区",
+            "ma120": 8.55,
+            "deviation": 13.5,
+            "zone": "卖出区",
             "buy_price": 8.97,
             "gap_pct": 8.2,
-            "yr_position": 0.0,
-            "chg_3m": -20.5,
-            "overheated": false,
-            "risk_reward": null,
-            "upside": 42.5,
-            "downside": 0.0,
+            "yr_position": 93.0,
+            "chg_3m": 11.1,
+            "overheated": true,
+            "risk_reward": 0.16,
+            "upside": 2.0,
+            "downside": 11.9,
             "score_value": 0.0,
             "valuation_premium": 8.2,
-            "score_position": 0.0,
-            "score_trend": 0.0,
+            "score_position": 92.7,
+            "score_trend": 37.1,
             "bank_type": "农商行"
           },
           "reasons": [
@@ -823,7 +1294,7 @@
           ],
           "risks": [],
           "badges": [
-            "↑42.5% ↓0.0%",
+            "↑2.0% ↓11.9%",
             "还需跌 8.2%"
           ]
         },
@@ -840,21 +1311,21 @@
             "dividend_years": 10,
             "payout": 30.0,
             "price": 21.22,
-            "ma120": 28.69,
-            "deviation": -26.0,
-            "zone": "买入区",
+            "ma120": 18.83,
+            "deviation": 12.7,
+            "zone": "卖出区",
             "buy_price": 23.95,
             "gap_pct": -11.4,
-            "yr_position": 0.0,
-            "chg_3m": -26.6,
-            "overheated": false,
-            "risk_reward": null,
-            "upside": 54.7,
-            "downside": 0.0,
+            "yr_position": 96.0,
+            "chg_3m": 12.2,
+            "overheated": true,
+            "risk_reward": 0.1,
+            "upside": 1.2,
+            "downside": 11.3,
             "score_value": 51.4,
             "valuation_premium": -11.4,
-            "score_position": 0.0,
-            "score_trend": 0.0,
+            "score_position": 96.5,
+            "score_trend": 40.5,
             "bank_type": "城商行"
           },
           "reasons": [
@@ -865,7 +1336,7 @@
           "risks": [],
           "badges": [
             "年度股息 4.3%",
-            "↑54.7% ↓0.0%",
+            "↑1.2% ↓11.3%",
             "低于买点 11.4%"
           ]
         },
@@ -882,21 +1353,21 @@
             "dividend_years": 9,
             "payout": 22.3,
             "price": 10.05,
-            "ma120": 13.4,
-            "deviation": -25.0,
-            "zone": "买入区",
+            "ma120": 9.42,
+            "deviation": 6.7,
+            "zone": "观望",
             "buy_price": 11.18,
             "gap_pct": -10.1,
-            "yr_position": 0.0,
-            "chg_3m": -27.9,
-            "overheated": false,
-            "risk_reward": null,
-            "upside": 45.5,
-            "downside": 0.0,
+            "yr_position": 89.0,
+            "chg_3m": 2.8,
+            "overheated": true,
+            "risk_reward": 0.33,
+            "upside": 2.1,
+            "downside": 6.3,
             "score_value": 45.0,
             "valuation_premium": -10.1,
-            "score_position": 0.0,
-            "score_trend": 0.0,
+            "score_position": 89.4,
+            "score_trend": 9.5,
             "bank_type": "城商行"
           },
           "reasons": [
@@ -908,7 +1379,7 @@
             "派息率 22% 偏低"
           ],
           "badges": [
-            "↑45.5% ↓0.0%",
+            "↑2.1% ↓6.3%",
             "低于买点 10.1%"
           ]
         },
@@ -925,20 +1396,20 @@
             "dividend_years": 6,
             "payout": 29.3,
             "price": 10.56,
-            "ma120": 14.29,
-            "deviation": -26.1,
-            "zone": "买入区",
+            "ma120": 10.91,
+            "deviation": -3.2,
+            "zone": "观望",
             "buy_price": 10.41,
             "gap_pct": 1.5,
-            "yr_position": 0.0,
-            "chg_3m": -28.5,
+            "yr_position": 44.0,
+            "chg_3m": -6.2,
             "overheated": false,
             "risk_reward": null,
-            "upside": 47.8,
+            "upside": 12.6,
             "downside": 0.0,
             "score_value": 0.0,
             "valuation_premium": 1.5,
-            "score_position": 0.0,
+            "score_position": 43.7,
             "score_trend": 0.0,
             "bank_type": "城商行"
           },
@@ -951,7 +1422,7 @@
             "派息率 29% 偏低"
           ],
           "badges": [
-            "↑47.8% ↓0.0%",
+            "↑12.6% ↓0.0%",
             "还需跌 1.5%"
           ]
         },
@@ -968,21 +1439,21 @@
             "dividend_years": 10,
             "payout": 32.1,
             "price": 13.63,
-            "ma120": 20.67,
-            "deviation": -34.1,
-            "zone": "买入区",
+            "ma120": 12.15,
+            "deviation": 12.2,
+            "zone": "卖出区",
             "buy_price": 14.06,
             "gap_pct": -3.1,
-            "yr_position": 0.0,
-            "chg_3m": -34.1,
-            "overheated": false,
-            "risk_reward": null,
-            "upside": 72.8,
-            "downside": 0.0,
+            "yr_position": 96.0,
+            "chg_3m": 12.5,
+            "overheated": true,
+            "risk_reward": 0.11,
+            "upside": 1.2,
+            "downside": 10.8,
             "score_value": 12.7,
             "valuation_premium": -3.1,
-            "score_position": 0.0,
-            "score_trend": 0.0,
+            "score_position": 96.3,
+            "score_trend": 41.5,
             "bank_type": "城商行"
           },
           "reasons": [
@@ -992,7 +1463,7 @@
           ],
           "risks": [],
           "badges": [
-            "↑72.8% ↓0.0%",
+            "↑1.2% ↓10.8%",
             "低于买点 3.1%"
           ]
         },
@@ -1009,21 +1480,21 @@
             "dividend_years": 11,
             "payout": 23.8,
             "price": 5.8,
-            "ma120": 7.76,
-            "deviation": -25.3,
-            "zone": "买入区",
+            "ma120": 5.55,
+            "deviation": 4.5,
+            "zone": "观望",
             "buy_price": 5.57,
             "gap_pct": 4.1,
-            "yr_position": 0.0,
-            "chg_3m": -27.5,
+            "yr_position": 76.0,
+            "chg_3m": 1.7,
             "overheated": false,
-            "risk_reward": null,
-            "upside": 47.3,
-            "downside": 0.0,
+            "risk_reward": 1.17,
+            "upside": 5.1,
+            "downside": 4.3,
             "score_value": 0.0,
             "valuation_premium": 4.1,
-            "score_position": 0.0,
-            "score_trend": 0.0,
+            "score_position": 76.1,
+            "score_trend": 5.8,
             "bank_type": "农商行"
           },
           "reasons": [
@@ -1035,7 +1506,7 @@
             "派息率 24% 偏低"
           ],
           "badges": [
-            "↑47.3% ↓0.0%",
+            "↑5.1% ↓4.3%",
             "还需跌 4.1%"
           ]
         },
@@ -1052,21 +1523,21 @@
             "dividend_years": 12,
             "payout": 31.8,
             "price": 9.25,
-            "ma120": 17.76,
-            "deviation": -47.9,
-            "zone": "买入区",
+            "ma120": 8.3,
+            "deviation": 11.4,
+            "zone": "观望",
             "buy_price": 8.0,
             "gap_pct": 15.6,
-            "yr_position": 0.0,
-            "chg_3m": -50.0,
+            "yr_position": 85.0,
+            "chg_3m": 7.6,
             "overheated": false,
-            "risk_reward": null,
-            "upside": 125.5,
-            "downside": 0.0,
+            "risk_reward": 0.47,
+            "upside": 4.9,
+            "downside": 10.3,
             "score_value": 0.0,
             "valuation_premium": 15.6,
-            "score_position": 0.0,
-            "score_trend": 0.0,
+            "score_position": 84.8,
+            "score_trend": 25.3,
             "bank_type": "股份行"
           },
           "reasons": [
@@ -1076,7 +1547,7 @@
           ],
           "risks": [],
           "badges": [
-            "↑125.5% ↓0.0%",
+            "↑4.9% ↓10.3%",
             "还需跌 15.6%"
           ]
         }
@@ -1297,7 +1768,7 @@
         ]
       },
       "error": "",
-      "elapsed_ms": 4307,
+      "elapsed_ms": 4297,
       "expanded": true
     },
     {
@@ -10137,7 +10608,7 @@
         }
       },
       "error": "",
-      "elapsed_ms": 5554,
+      "elapsed_ms": 5529,
       "expanded": true
     }
   ]
