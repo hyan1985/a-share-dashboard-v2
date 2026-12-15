@@ -486,7 +486,14 @@ def fetch(client, store: ParquetStore, target: Optional[str] = None,
         gap_window = dates[-GAP_SCAN_DAYS:]        # 只补最近一个月的缺口
         for spec in specs:
             wm = store.get_watermark(spec.name)
-            after = [d for d in dates if wm is None or d > wm]
+            if wm is None:
+                # 这张表还没有水位线（比如新加进 DEFAULT_TABLES）。原来会
+                # 把 2008 年以来全部日期都拉一遍——adj_factor 就是因此把
+                # GitHub Actions 的每日任务拖到 45 分钟超时、Pages 停更 5 天。
+                # 首次只补最近一个月；全量回填走 --backfill / 冷启动那两步。
+                after = list(gap_window)
+            else:
+                after = [d for d in dates if d > wm]
             existing = set(store.list_dates(spec.name))
             gaps = [d for d in gap_window if d not in existing]
             spec_dates = sorted(set(after) | set(gaps))
