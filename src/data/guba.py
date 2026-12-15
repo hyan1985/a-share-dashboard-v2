@@ -284,11 +284,15 @@ def fetch_posts(code: str = DEFAULT_CODE,
                 # 成功的出口提到最前，后面的页面就不用每次重试坏出口
                 getters = sorted(getters, key=lambda item: item[0] != used)
 
-            frame = _to_frame(_parse_page(text))
+            posts_raw = _parse_page(text)
+            frame = _to_frame(posts_raw)
             if frame.empty:
-                # 有 article_list 却解析不出帖子：页面结构变了，别当成"没帖子"
+                # 有 article_list 但没有帖子：东财从 2026-12-14 起对匿名翻页封顶
+                # 5 页（第 6 页返回 re=[]），一天只能拿到 ~400 条。
                 if verbose:
-                    print(f"    ✗ 股吧第 {page} 页解析出 0 条（页面结构可能变了）")
+                    why = ("站点只给匿名翻到第 5 页" if not posts_raw
+                           else "页面结构可能变了")
+                    print(f"    - 股吧第 {page} 页没有帖子（{why}），到此为止")
                 break
             frames.append(frame)
 
